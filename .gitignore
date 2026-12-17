@@ -26,3 +26,6 @@ hardware/build/
 
 # KiCad writes its own per-machine settings here; only the library tables are needed
 tools/kicad_config/**/*.json
+
+# FreeCAD backup files
+*.FCBak

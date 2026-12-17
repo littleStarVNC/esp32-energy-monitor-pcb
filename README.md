@@ -121,12 +121,47 @@ Lưu ý về module relay: **rút jumper VCC–JD_VCC** rồi nối đúng tên 
 
 Lưu ý về màn LCD: firmware vẽ màn ngang 160×128. Nếu hình bị lộn ngược 180°, đổi giá trị MADCTL (lệnh `0x36`) trong `display.py` của firmware; board không cần sửa.
 
+## Hộp in 3D
+
+![Hộp tách lớp](docs/enclosure_exploded.png)
+
+Hộp chỉ chứa board, kích thước ngoài 153 × 79 × 33 mm, in FDM. Các module 220 V (PZEM, relay, HLK-PM01) để trong hộp riêng.
+
+| File | Dùng để |
+|---|---|
+| [enclosure/enclosure_base.stl](enclosure/enclosure_base.stl) | Đáy hộp, in miệng hướng lên |
+| [enclosure/enclosure_lid.stl](enclosure/enclosure_lid.stl) | Nắp, đã úp sẵn (mặt ngoài nằm trên bàn in), không cần support |
+| [enclosure/button_cap_x2.stl](enclosure/button_cap_x2.stl) | Nút nối dài, **in 2 cái** |
+| [enclosure/enclosure_assembly.step](enclosure/enclosure_assembly.step), [enclosure.FCStd](enclosure/enclosure.FCStd) | Bản lắp ráp có board, mở bằng FreeCAD |
+| [enclosure/enclosure.py](enclosure/enclosure.py) | Script FreeCAD sinh ra mọi file trên; đổi tham số ở đầu file rồi chạy lại |
+
+- **In:** PLA hoặc PETG, lớp 0.2 mm, 4 vòng thành, infill 20 %.
+- **Vít:**
+  - 4 × M3 × 8 bắt board vào cột đỡ;
+  - 4 × M3 × 10 bắt nắp.
+  - Đều là vít tự ren vào lỗ Ø2.5; có thể khoan rộng ra Ø4 để dùng tán cấy nhiệt M3.
+- **Lỗ và khe:**
+  - thành trái: khe dây domino (nguồn 5 V) và khe dây relay;
+  - thành trước: lỗ USB-C để nạp code khi đã đóng nắp, và khe dây PZEM;
+  - nắp: cửa sổ LCD, 2 nút, lỗ LED, lỗ loa buzzer.
+- **Trước khi in, đo module thật và sửa các số có ghi `# ĐO` trong `enclosure.py`:**
+  - vị trí cổng USB-C của ESP32;
+  - vị trí vùng hiển thị trên thân LCD;
+  - chiều cao nút B3F.
+
+  Chạy lại script bằng:
+
+  ```powershell
+  & "C:\Users\admin\AppData\Local\Programs\FreeCAD 26.3\bin\freecadcmd.exe" -c "exec(open(r'enclosure\enclosure.py', encoding='utf-8').read())"
+  ```
+
 ## Cấu trúc repo
 
 ```
 hardware/                 project KiCad (.kicad_pro / .kicad_sch / .kicad_pcb)
   scripts/                script pcbnew: dựng board, đi dây, DRC, xuất file sản xuất
 lib/                      symbol + footprint ESP32 DevKit 38 chân (make_lib.py sinh ra)
+enclosure/                hộp in 3D: enclosure.py (FreeCAD) → STL/STEP/FCStd + enclosure_check.txt
 skidl/                    netlist SKiDL (nguồn kết nối) và script sinh/kiểm sơ đồ
 fab/                      Gerber zip + BOM: thứ cần để đặt mạch
 docs/                     ghi chú thiết kế, PDF, ảnh, báo cáo ERC/DRC, bảng chân

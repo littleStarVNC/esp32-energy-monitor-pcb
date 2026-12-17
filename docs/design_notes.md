@@ -281,3 +281,35 @@ Người dùng gửi file `Danh sách linh kiện.docx` (thư mục gốc đồ 
 - Hai hàng chân ESP32 cách 25.4 mm (người dùng đã đo; ảnh quảng cáo gợi ý 22.86 mm), vị trí cổng USB-C, bề rộng module.
 - Thân màn LCD (~58 × 34.5 mm).
 - Đầu ra domino: lỗ cắm dây phải quay ra mép trái (đã kiểm trên ảnh render 3D của KiCad).
+
+## Hộp in 3D (2026-12-17)
+Người dùng chọn:
+- hộp **chỉ chứa board** (PZEM, relay, HLK-PM01, ổ cắm đều có 220 V, để ở hộp riêng);
+- **in 3D FDM**;
+- **nắp bắt 4 vít M3**.
+
+Script: `enclosure/enclosure.py` (FreeCAD 26.3, chạy không giao diện). Kết quả ghi trong `enclosure/enclosure_check.txt`.
+
+- **Số liệu lấy từ file PCB thật:** viền, 4 lỗ M3, tâm nút B3F, LED, buzzer, J2/J3/J4, hàng chân U1.
+- **Chiều cao linh kiện** đọc từ STEP xuất bằng KiCad. Cao nhất là domino J3: 13.9 mm trên mặt board.
+- **Kích thước:** ngoài 153.4 × 79.4 × 32.6 mm; thành 2.2 mm, đáy 2 mm, nắp 2 mm. Phải rộng hơn board vì thân LCD nhô ra mép phải tới X 143.5.
+- **Cột đỡ board cao 5 mm:** chân THT lòi dưới board tối đa ~1.9 mm.
+- **Khoảng từ mặt board tới nắp: 22 mm.** Hai yếu tố quyết định:
+  - ESP32 cắm đế header cái 8.5 mm + nhựa header đực 2.5 mm + module ~5 mm → đỉnh ~16 mm;
+  - đầu Dupont trên J2/J4 cao ~16.5 mm, cần thêm chỗ uốn dây.
+- **Vít nắp:** trụ ở 4 góc, tâm cách góc trong 0.9 mm. Kiểm tra thì trụ cách cung bo R3 của board ≥ 0.5 mm, nên không phải nới hộp.
+- **LCD:**
+  - mặt kính ước lượng thấp hơn nắp ~7 mm, nên nắp có viền thả xuống quanh cửa sổ (cách kính ~1.8 mm) để che phần trong hộp; mép cửa sổ vát 1.6 mm cho dễ nhìn;
+  - đầu tự do của LCD tì lên một trụ ở đáy để không chỉ treo trên header.
+- **Nút:** nút nối dài in rời, thân Ø7 trong lỗ Ø7.5. Có ống dẫn hướng dài 6 mm dưới nắp. Mũ Ø10.5 nổi 1 mm trên nắp, nên nút không rơi vào hộp và hành trình 0.25 mm của B3F không bị chặn.
+- **LED:** lỗ Ø5.4, có ống chắn sáng xuống cách đỉnh LED ~1 mm.
+- **Buzzer:** 7 lỗ Ø2 phía trên.
+- **Lỗ và khe trên thành:**
+  - thành trái: khe dây domino J3 (mở tới 3 mm trên mặt board) và khe dây relay J4;
+  - thành trước: lỗ USB-C 15 × 8.4 mm ở X=45 (cắm nạp code khi đã đóng nắp) và khe dây PZEM J2 (đường ra ngắn nhất từ J2).
+- **Kiểm tra trong script:** cho từng khối của board STEP và các khối ước lượng (ESP32, LCD, đầu USB-C, B3F, đầu Dupont) giao với đáy, nắp và nút. Kết quả 0 va chạm; các khối hợp lệ, mỗi chi tiết là 1 khối liền.
+- **CẦN ĐO trước khi in** (trong script đánh dấu `# ĐO`):
+  - kích thước và độ cao module ESP32, vị trí cổng USB-C (giả định giữa cạnh dưới, tâm cao 14.2 mm trên mặt board);
+  - vị trí vùng hiển thị LCD trên thân module (giả định giữa thân) và độ cao mặt kính;
+  - chiều cao nút B3F-4055 (7.3 mm);
+  - mặt sau LCD chỗ trụ tì có linh kiện hay không.

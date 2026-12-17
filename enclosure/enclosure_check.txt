@@ -1,0 +1,11 @@
+Hộp: ngoài 153.4 × 79.4 × 32.6 mm (cả nắp); trong 149.0 × 75.0; mặt board Z=8.6, mặt dưới nắp Z=30.6
+  hở ESP32 module (ước lượng)           ↔ nắp: 2.69 mm
+  hở LCD module (ước lượng)             ↔ nắp: 1.80 mm
+  hở J4 đầu Dupont                      ↔ nắp: 5.50 mm
+  hở J2 đầu Dupont                      ↔ nắp: 5.50 mm
+  linh kiện cao nhất trên board: Z=22.48 (13.88 mm trên mặt board), hở tới nắp 8.12 mm
+  thể tích: đáy 53.6 cm³, nắp 23.4 cm³, nút 0.81 cm³ ×2
+  đáy: hợp lệ=True, số khối=1
+  nắp: hợp lệ=True, số khối=1
+  nút: hợp lệ=True, số khối=1
+  Không có va chạm.
