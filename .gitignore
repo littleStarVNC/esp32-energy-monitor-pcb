@@ -1,0 +1,28 @@
+# KiCad
+*-backups/
+_autosave-*
+*.lck
+fp-info-cache
+*.kicad_prl
+
+# Fabrication: commit the zip + BOM (what gets ordered); the loose Gerber files are regenerated
+fab/gerber/
+
+# Downloaded tools (re-download from GitHub releases)
+tools/*.jar
+
+# skidl / Python by-products
+*.log
+*.erc
+__pycache__/
+
+# skidl / script outputs
+skidl/build/
+skidl/out_sch*/
+*_sklib.py
+
+# KiCad layout build by-products (netlist, DSN/SES, Freerouting log, DRC JSON)
+hardware/build/
+
+# KiCad writes its own per-machine settings here; only the library tables are needed
+tools/kicad_config/**/*.json

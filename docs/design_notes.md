@@ -1,0 +1,200 @@
+# Ghi chú thiết kế — ESP32 Energy Monitor (board đế)
+
+Mỗi quyết định có lý do ngắn gọn. Cập nhật theo từng giai đoạn.
+
+## Phạm vi
+- Board đế cho ESP32 DevKit + LCD ST7735 + LED + buzzer + 2 nút + các header nối module ngoài.
+- **Không có điện 220 V AC trên board.** PZEM-004T, relay và nguồn AC/DC là module riêng, chỉ nối qua header thấp áp.
+
+## Giai đoạn 0 — Chân GPIO (2026-12-17)
+
+**Nguồn sự thật: firmware trong repo** `final/final/firmware/micropython/config.py` (người dùng chọn). Lý do: firmware chạy được ngay, không phải sửa code. Bảng chân người dùng nhớ (CS=14, DC=27, RST=26, LED=32, buzzer=33) **không dùng**.
+
+| Chức năng | GPIO | Kiểu | Nguồn trong code |
+|---|---|---|---|
+| LCD SCK | 18 | SPI(2) SCK | config.py:24, display.py:45-46 |
+| LCD MOSI (SDA) | 23 | SPI MOSI | config.py:25 |
+| SPI MISO | 19 | code chiếm cho SPI, LCD không dùng → **để trống trên PCB** | display.py:46 |
+| LCD CS (in "DS") | 5 | output | config.py:26 |
+| LCD DC | 21 | output | config.py:27 |
+| LCD RST | 22 | output | config.py:28 |
+| Relay | 26 | output, kích mức thấp | config.py:19-21, main.py:35 |
+| Nút ON | 32 | input pull-up trong, nhấn = GND | config.py:29, main.py:37 |
+| Nút OFF | 33 | input pull-up trong, nhấn = GND | config.py:30, main.py:38 |
+| LED trạng thái | 2 | output | config.py:31, main.py:36 |
+| Buzzer | 25 | PWM 500–1200 Hz, duty 50 % | config.py:32, main.py:113-120 |
+| PZEM → ESP32 (RX2) | 16 | UART2 RX 9600 8N1 | config.py:22, main.py:39-40 |
+| ESP32 → PZEM (TX2) | 17 | UART2 TX | config.py:23, main.py:39-40 |
+
+Kiểm tra xung đột:
+- GPIO2 (strapping): LED + R xuống GND giữ mức thấp → không cản trở chế độ nạp.
+- GPIO5 (strapping, mặc định HIGH): thêm R 10 kΩ kéo lên 3V3 để giữ đúng mức strap và LCD không bị chọn khi boot.
+- GPIO0/12/15, flash 6–11, chỉ nhập 34–39: không dùng.
+- GPIO26 thả nổi từ lúc reset đến khi main.py chạy → R 10 kΩ kéo lên 3V3 để relay kích mức thấp không đóng nhầm.
+
+## Phần cứng đã xác nhận với người dùng
+- **ESP32:** DevKit 30 chân kiểu DOIT (ESP-WROOM-32), có RX2/TX2, 2 hàng chân cách nhau **25.4 mm**, bước chân 2.54 mm. Thứ tự chân khớp bảng mẫu (anten ở trên, USB ở dưới, nhìn mặt linh kiện):
+  - Hàng trái từ trên xuống: EN, VP(36), VN(39), D34, D35, D32, D33, D25, D26, D27, D14, D12, D13, GND, VIN
+  - Hàng phải từ trên xuống: D23, D22, TX0, RX0, D21, D19, D18, D5, TX2(17), RX2(16), D4, D2, D15, GND, 3V3
+- **LCD ST7735 1.8":** 8 chân từ trái qua phải GND, VDD, SCL, SDA, RST, DC, DS(=CS), BLK. Cắm thẳng lên board qua header cái 1x8 đặt ở mép board, thân màn nhô ra ngoài board.
+  - VDD và BLK nối **3V3**. Lý do: an toàn cho cả loại module có hay không có IC ổn áp; code không điều khiển đèn nền.
+  - Kích thước module chưa đo (tham khảo MSP1803: 58 × 34.5 mm) → chừa ~8 mm mỗi bên J1 dọc mép board.
+- **Buzzer:** loại chủ động 5 V, chân cách 7.6 mm (giá trị điển hình của buzzer 12 mm, chưa đo). Mạch kích NPN S8050 + diode 1N4148. Code phát PWM vào buzzer chủ động nên tiếng hơi rè, mạch vẫn đúng.
+
+## Các khối đưa lên board (người dùng đồng ý theo đề xuất)
+- 2 nút ON/OFF (GPIO32/33): firmware dùng để bật/tắt relay tại chỗ.
+- Header relay 1x3 (5V, IN, GND): relay là chức năng chính của firmware; module relay nằm ngoài board.
+- Cổng PZEM J2 1x4 (5V, TX, RX, GND) trên GPIO16/17: firmware đọc PZEM qua UART2; cầu chia áp 1k/2k cho PZEM-TX → GPIO16 vì TX của PZEM ra mức 5 V.
+- Nguồn 5 V ngoài J3 1x2 + diode 1N5819 vào VIN: relay và PZEM ăn 5 V, USB laptop có thể không đủ dòng.
+- Rủi ro đã biết: module relay 5 V kích mức thấp, khi IN nhận mức cao 3.3 V có thể không ngắt hẳn → đưa vào checklist thử với module thật.
+
+## Giai đoạn 1 — Môi trường (2026-12-17)
+- KiCad 10.0.8 (winget, cài theo người dùng): `C:\Users\admin\AppData\Local\Programs\KiCad\10.0`.
+- Freerouting 2.6.0 cần Java 25 → cài thêm Temurin 25 JRE song song Java 21 (người dùng chọn), để dùng bản Freerouting mới nhất.
+- Avast Web Shield chặn chứng chỉ SSL → chạy conda với `CONDA_SSL_VERIFY=truststore` (vẫn xác minh SSL, chỉ dùng kho chứng chỉ Windows).
+
+## Giai đoạn 3 — Sơ đồ nguyên lý (2026-12-17)
+
+### Quy trình (tái tạo được)
+Chạy trong `pcb\skidl` bằng `"C:\Users\admin\miniconda3\envs\pcb\python.exe"`:
+1. `..\lib\make_lib.py` (chạy trong `pcb\lib`) → symbol + footprint ESP32 DevKit.
+2. `energy_monitor.py` → ERC SKiDL + `energy_monitor.net`. Đây là **nguồn sự thật duy nhất** về kết nối.
+3. `make_schematic.py` → `hardware\esp32_energy_monitor.kicad_sch`, xếp theo 6 khối, kết nối lấy từ netlist.
+4. `check_schematic.py` → nâng file lên định dạng KiCad 10, ERC kicad-cli, so netlist sơ đồ với SKiDL, kiểm tra footprint/pad, xuất PDF + bảng chân vào `docs\`.
+
+kicad-cli dùng `KICAD_CONFIG_HOME=pcb\tools\kicad_config`. Thư mục này chứa bảng thư viện toàn cục chép từ template của KiCad, để chạy được mà không đụng tới `%APPDATA%`.
+
+### Quyết định
+- **Vẽ sơ đồ bằng script riêng thay vì schematizer.** Lý do: SKiDL 3.0 + schematizer 0.3.0 ở chế độ vẽ dây bị lỗi định tuyến (RoutingFailure). Chế độ nhãn ra sơ đồ đúng kết nối nhưng xếp lộn xộn, chữ đè nhau. Người dùng chọn phương án script xếp theo khối. Kết nối vẫn 100% từ netlist SKiDL, và mỗi lần sinh đều được so lại.
+- **Symbol/footprint ESP32 tự làm** (`lib\esp32_energy_monitor.*`). Lý do: thư viện KiCad 10 không có DevKit 30 chân. Chân 1–15 = hàng trái, 16–30 = hàng phải, đếm từ phía anten, đúng thứ tự silkscreen đã xác nhận. Pad 1.7/1.0 mm giống PinSocket của KiCad. Hai hàng cách 25.4 mm. Tên chân ghi cả silkscreen và GPIO (vd. `RX2/IO16`).
+- **Kích thước thân DevKit trên lớp Fab/Courtyard là ƯỚC LƯỢNG** (28.3 mm rộng, anten 11 mm trên chân 1, 4.5 mm dưới chân 15). Phải đo trước Giai đoạn 4 vì nó quyết định vùng anten nhô ra mép board.
+- **R3 10k kéo base Q1 xuống GND** (thêm so với brief). Lý do: lúc boot/reset GPIO25 thả nổi → buzzer có thể kêu.
+- **C3 100n + C4 47µ trên +5V.** Lý do: lọc nguồn cho cuộn relay, buzzer và PZEM, nhất là khi chạy bằng USB.
+- **Giá trị/linh kiện:** R 1/4 W THT (DIN0207, bước 10.16 mm), tụ gốm đĩa 5 mm, tụ hóa Ø5 mm bước 2 mm, LED 5 mm, 1N4148 DO-35, 1N5819 DO-41, S8050 TO-92 thẳng hàng (1=E, 2=B, 3=C theo symbol KiCad), nút 6×6 mm THT, buzzer 12 mm bước 7.6 mm, R5 = 2k (dãy E24).
+- **J2 PZEM ghi theo tên chân của PZEM:** chân 2 nối TX của PZEM, chân 3 nối RX của PZEM. Lý do: cắm dây thẳng "TX→TX", nhãn trên silkscreen không bị nhầm.
+- **J3 là header 1x2 2.54 mm** theo brief. Nếu cần dòng lớn hơn hoặc vặn vít thì có thể đổi sang domino 5.08 mm.
+- **PWR_FLAG** đặt trên +5V (nguồn từ USB qua DevKit hoặc từ J3 qua D3, đều là chân thụ động) và GND. +3V3 có chân `power_out` của DevKit nên không cần cờ.
+
+### Kết quả kiểm tra
+- ERC SKiDL: 0 lỗi, 0 cảnh báo. ERC kicad-cli: **0 vi phạm** (`docs\erc_report.txt`).
+- Netlist sơ đồ = netlist SKiDL: 20 net, 23 linh kiện, cùng tên net và cùng tập chân. Không có net 1 chân. 14 chân ESP32 không dùng có dấu X.
+- 23/23 footprint có trong thư viện, mọi chân đang dùng đều có pad cùng số.
+- kicad-happy `analyze_schematic`: không có lỗi mạch.
+  - DS-001/SS-001: chưa có MPN/datasheet. Chấp nhận ở giai đoạn này; bổ sung mã LCSC khi làm BOM ở Giai đoạn 5.
+  - RS-001 "+5V_EXT không có nguồn": nguồn nằm ngoài board, cấp qua J3, nên đây là chủ ý.
+  - Header không có ESD: chấp nhận cho board thử nghiệm cắm module bằng dây Dupont.
+
+## Giai đoạn 4 — Layout
+
+### Quy trình (chạy lại được từ đầu)
+Mọi script chạy bằng Python của KiCad (`...\KiCad\10.0\bin\python.exe`), từ thư mục tạm.
+1. `hardware\scripts\setup_rules.py` → ghi luật JLCPCB và net class vào `.kicad_pro`.
+2. `hardware\scripts\build_board.py` → dựng board mới bằng `NewBoard`:
+   - lấy netlist từ sơ đồ (kicad-cli), gắn footprint + UUID để so khớp sơ đồ;
+   - đặt linh kiện, vẽ viền, lỗ M3, vùng cấm, silkscreen.
+3. `hardware\scripts\route_board.py`:
+   - đi tay 5 dây LCD (khóa);
+   - xuất DSN → Freerouting 2.6.0 không GUI → nạp SES;
+   - dọn bản trùng và đoạn dây siêu ngắn;
+   - phủ GND 2 mặt, khâu via, fill.
+4. `hardware\scripts\check_board.py [--report ...]` → `kicad-cli pcb drc --severity-all --schematic-parity`. Thoát mã 1 nếu còn bất kỳ lỗi, cảnh báo, chỗ chưa nối hay lệch sơ đồ nào.
+
+### Luật (JLCPCB, mức an toàn)
+- 2 lớp, 90 × 70 mm, bo góc R3, 4 lỗ M3 (3.2 mm) cách mép 4 mm.
+- Net class:
+  - Default: dây 0.25 mm, khe 0.2 mm.
+  - Power (+5V, +3V3, GND, +5V_EXT): dây 0.5 mm.
+- Via 0.6/0.3 mm. Đồng cách mép 0.5 mm. Vành khuyên 0.15 mm. Lỗ–lỗ 0.5 mm.
+- Chữ silkscreen ≥ 0.8 mm cao, nét ≥ 0.15 mm. Lỗi chữ đè chữ, chữ đè đồng, chữ ra mép được nâng lên mức *error*.
+
+### Quyết định đặt linh kiện
+- **ESP32 ở giữa, anten hướng lên mép trên.** Tâm chân 1 (EN) cách mép trên 2.54 mm, nên toàn bộ anten của DevKit (ước lượng 4–11 mm trên chân 1) nhô ra ngoài board.
+  - Thêm 2 vùng cấm, rộng x = 29…61 mm (bao trùm bề ngang module):
+    - `ANTENNA_KEEPOUT`: cấm đồng, dây, via cả 2 lớp sát mép;
+    - `ANTENNA_NO_POUR`: không phủ GND tới giữa chân 1 và 2.
+  - Lý do: đồng gần anten PCB làm lệch cộng hưởng, giảm tầm WiFi.
+- **Hướng LCD (người dùng chọn: hàng chân ở cạnh dưới màn hình).**
+  - Màn nằm phẳng, nhô ra ngoài mép phải, xoay 90° theo chiều kim đồng hồ.
+  - Vì vậy trên J1, **GND ở trên cùng, BLK ở dưới cùng**. Đây là hướng mặc định của footprint, nên J1 xoay 0°.
+  - J1 đặt ở y = 21.59…39.37 mm: thân màn (ước lượng 58 × 34.5 mm, căn giữa J1) nằm giữa hai lỗ M3 bên phải, không đè đầu vít. Đường bao thân màn vẽ trên lớp Dwgs.User để kiểm tra.
+- **Header ở mép:** J4 relay và J3 nguồn 5V ở mép trái; J1 LCD và J2 PZEM ở mép phải. Hai nút ON/OFF ở góc dưới-trái, dễ bấm, xa dây tín hiệu.
+- **Dải trước đầu USB** (dưới ESP32) để trống linh kiện cao, để cắm cáp USB.
+- **Tụ lọc gần chân nguồn:**
+  - C3 100n sát chân VIN của ESP32; C4 47µ cạnh D3 ở lối vào 5V.
+  - C1 100n + C2 10µ ở góc trên-phải, gần chân VDD của J1 và ngoài dải bus LCD.
+  - Lý do dời C1/C2 khỏi vị trí sát J1: chúng chắn đường chéo của bus SPI. Module LCD đã có tụ riêng, nên khoảng cách ~12 mm tới J1 là chấp nhận được.
+- **LED + buzzer đứng cạnh nhau** ở góc dưới-phải, cùng driver Q1/R2/R3/D2.
+- **R4/R5 (chia áp PZEM-TX)** giữa ESP32 và J2. **R6 (kéo lên CS)** ngay cạnh bus LCD.
+
+### Đi dây
+- **5 dây LCD đi tay, khóa lại.**
+  - Thứ tự chân hai đầu bắt chéo: ở U1 (trên→dưới) MOSI, RST, DC, SCK, CS; ở J1 SCK, MOSI, RST, DC, CS.
+  - Freerouting không nối được MOSI (bị bó dây chắn), nên đi tay:
+    - MOSI, RST, DC, CS song song 45° trên F.Cu, dây 0.3 mm, cách nhau ≥ 1.8 mm;
+    - SCK đi B.Cu dưới bó dây, lên F.Cu bằng 1 via phía trên MOSI.
+- **Phần còn lại: Freerouting** (≤ 100 lượt, chạy không GUI).
+  - Khe hở trong file DSN nâng lên 0.22 mm. Lý do: Freerouting làm tròn hình học, từng để khe 0.196 mm.
+  - Thêm dải cấm đi dây/via 0.8 mm quanh mép. Lý do: Freerouting không biết luật "đồng cách mép 0.5 mm".
+  - Kết quả không hoàn toàn giống nhau giữa các lần chạy. Lần cuối: 147 đoạn dây, 5 via tín hiệu, mọi dây nguồn rộng 0.5 mm.
+- **Phủ GND cả 2 mặt** (trừ dải anten):
+  - khe 0.3 mm, nối pad bằng thermal 0.5/0.5 mm;
+  - ~95 via khâu GND theo lưới 6 mm, chỉ đặt ở chỗ cả 2 lớp đều có đồng (cách mép vùng ≥ 0.5 mm).
+  - Fill lần đầu giữ đảo, khâu via, rồi mới bật "xóa đảo". Nhờ vậy vùng B.Cu dưới module ESP32 (bị hàng pad + dây bao kín) được nối GND qua via thay vì bị xóa. Không còn đồng trôi nổi.
+
+### Silkscreen
+- Refdes mọi linh kiện. Tên 30 chân ESP32 giữa 2 hàng. Đánh dấu chân 1.
+- Nhãn chân cho J1 (GND/VDD/SCL/SDA/RST/DC/CS/BLK), J2 (5V/TX/RX/GND — tên phía PZEM), J4 (5V/IN/GND), J3 (+5V/GND).
+- Nhãn "ON"/"OFF" cho 2 nút.
+- Cực tính: "+" của tụ hóa, "K" và vạch catot của diode, pad vuông = chân 1 / catot LED.
+- Tên dự án "ESP32 Energy Monitor — rev A 2026-12-17".
+
+### Kết quả kiểm tra
+- `kicad-cli pcb drc --severity-all --schematic-parity`: **0 vi phạm, 0 chưa nối, 0 lệch sơ đồ** (`docs\drc_report.txt`). Cảnh báo cũng 0.
+- Các kiểm tra mà KiCad mặc định bỏ qua (giữ nguyên):
+  - "footprint không có courtyard": mọi footprint ở đây đều có courtyard;
+  - "đầu dây lệch tâm via";
+  - "tuning profile": không có dây đo chiều dài;
+  - "footprint không khớp bộ lọc của symbol": footprint chọn có chủ ý, vd. tụ đĩa THT;
+  - "loại linh kiện không khớp pad".
+- Model 3D của ESP32: 2 header cái 1x15 khớp đúng 2 hàng pad trên ảnh render. Offset (±12.7, 17.78) đã được kiểm.
+- Ảnh trong `docs\`:
+  - `pcb_top_2d.svg`, `pcb_bottom_2d.svg` (nhìn từ dưới, đã lật gương);
+  - `pcb_3d_top.png`, `pcb_3d_bottom.png`, `pcb_3d_iso.png`.
+
+### Còn ƯỚC LƯỢNG, cần đo/in 1:1 trước khi đặt
+- Chiều dài anten và vị trí đầu USB của DevKit.
+- Kích thước thân màn LCD.
+- Bước chân buzzer 7.6 mm.
+
+## Giai đoạn 5 — File sản xuất
+
+### Quy trình
+`hardware\scripts\make_fab.py` (Python của KiCad) xuất mọi file dưới đây và tự kiểm. Thoát mã 1 nếu sai.
+- `fab\esp32_energy_monitor_gerber.zip` — gói gửi JLCPCB (Gerber + khoan + bản đồ khoan).
+- `fab\esp32_energy_monitor_bom.csv` — BOM UTF-8 (có BOM để Excel đọc đúng tiếng Việt).
+- `docs\esp32_energy_monitor_layers.pdf` — 7 trang, mỗi lớp một trang, kèm viền board và khung tên.
+- `docs\print_1to1_top.pdf` — bản in 1:1 mặt trên để ướm linh kiện và module:
+  - gồm silkscreen, Fab, viền pad, viền board, đường bao anten/LCD ước lượng;
+  - không kèm khung tên, vì khung tên đè góc board.
+
+### Quyết định
+- **Thiết lập Gerber theo hướng dẫn KiCad của JLCPCB:**
+  - đuôi Protel (.GTL/.GBL/...), không dùng X2, không ghi thuộc tính netlist;
+  - trừ mask khỏi silkscreen, tọa độ 4.6 mm.
+  - Khoan: Excellon, đơn vị mm, số thập phân, gốc tuyệt đối, PTH/NPTH tách 2 file, bản đồ khoan dạng Gerber.
+  - Chỉ xuất lớp cần cho board THT: đồng, mask, silkscreen 2 mặt + Edge.Cuts. Không xuất paste vì không có SMD.
+- **Khi đặt JLCPCB:** 2 lớp, 1.6 mm, HASL. Vì là board THT hàn tay nên **không** chọn lắp ráp (SMT assembly).
+- **BOM không ghi mã LCSC.** Lý do: board hàn tay, linh kiện THT thông dụng, có thể mua ở chợ linh kiện. Cột "quy cách mua" đã ghi đủ thông số để mua.
+  - U1 trong BOM là **2 thanh header cái 1x15** (đế cắm), không phải hàn thẳng DevKit. Lý do: tháo được ESP32 để nạp code hoặc thay thế.
+  - DevKit và LCD được liệt kê là "module rời".
+- **Khung tên board** ghi tên, rev A, ngày, "không có 220 V AC", và nhắc in 1:1.
+- **Trong git:** commit file zip + BOM (thứ để đặt mạch); thư mục `fab\gerber\` rời được sinh lại nên bỏ qua.
+  - `tools\kicad_config` chỉ commit 2 bảng thư viện. Các file `.json` KiCad tự ghi là cấu hình riêng của máy nên bỏ qua.
+
+### Kết quả tự kiểm
+- Đủ 7 lớp Gerber + 2 file khoan + 2 bản đồ khoan + file job.
+- Viền board 90.00 × 70.00 mm. Đồng cả 2 lớp nằm trong viền, cách mép 0.5 mm.
+- Số lỗ khoan theo từng cỡ khớp tuyệt đối với board:
+  - PTH: 100 via 0.3 mm + 88 lỗ chân linh kiện (0.75–1.1 mm);
+  - NPTH: 4 lỗ M3 3.2 mm.
+- DRC sau khi ghi khung tên: vẫn 0 / 0 / 0.
