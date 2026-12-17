@@ -1,0 +1,155 @@
+# ESP32 Energy Monitor — PCB đế (rev A)
+
+Board đế 2 lớp, linh kiện xuyên lỗ, cho đồ án **IoT giám sát điện năng** chạy MicroPython trên ESP32. Board có đế cắm cho ESP32 DevKit 30 chân và màn LCD ST7735 1.8", cùng LED, buzzer, 2 nút bấm và các header nối module relay, PZEM-004T và nguồn 5 V ngoài.
+
+*A 2-layer THT carrier board (KiCad 10) for an ESP32 + MicroPython energy monitor: ESP32 DevKit socket, ST7735 LCD, LED, buzzer, two buttons, relay / PZEM-004T / 5 V headers. No mains voltage on the board.*
+
+![Ảnh 3D board](docs/pcb_3d_iso.png)
+
+> [!WARNING]
+> **Không có điện 220 V AC trên board này.** PZEM-004T, module relay và nguồn AC/DC là các module riêng, chỉ nối vào board qua header điện áp thấp (5 V / 3.3 V). Phần đấu dây 220 V nằm trên các module đó: hãy làm theo hướng dẫn của module và ngắt điện trước khi đấu.
+
+> [!NOTE]
+> **Trạng thái:** đã thiết kế xong và qua DRC, **chưa sản xuất, chưa thử trên mạch thật.** Một vài kích thước còn là ước lượng. Xem mục [Trước khi đặt mạch](#trước-khi-đặt-mạch).
+
+## Thông số
+
+| | |
+|---|---|
+| Kích thước | 90 × 70 mm, bo góc R3, 4 lỗ M3 (Ø3.2 mm) cách mép 4 mm |
+| Lớp | 2 lớp, phủ GND cả 2 mặt + ~95 via khâu |
+| Linh kiện | 100 % xuyên lỗ (THT), hàn tay được |
+| Đường mạch | tín hiệu 0.25 mm (bus LCD 0.3 mm), nguồn 0.5 mm, khe hở ≥ 0.2 mm, via 0.6/0.3 mm |
+| Anten WiFi | nhô ra ngoài mép trên, có vùng cấm đồng cả 2 lớp |
+| Kiểm tra | ERC 0 lỗi; DRC **0 vi phạm, 0 chưa nối, 0 lệch sơ đồ** ([docs/drc_report.txt](docs/drc_report.txt)) |
+| Công cụ | KiCad 10.0.8, SKiDL 3.0, Freerouting 2.6.0 |
+
+## Các khối trên board
+
+| Ký hiệu | Chức năng | Ghi chú |
+|---|---|---|
+| U1 | Đế cắm ESP32 DevKit 30 chân | 2 header cái 1x15, hai hàng cách **25.4 mm**; anten hướng ra mép trên |
+| J1 | LCD ST7735 1.8" (header cái 1x8) | GND, VDD, SCL, SDA, RST, DC, CS, BLK; thân màn nhô ra ngoài mép phải |
+| J2 | Cổng PZEM-004T (1x4) | 5V, TX, RX, GND, ghi theo tên chân **của PZEM** (TX→TX, RX→RX); cầu chia áp 1k/2k hạ TX 5 V của PZEM xuống 3.3 V |
+| J3 | Nguồn 5 V ngoài (1x2) | qua diode Schottky 1N5819 vào VIN: chống cắm ngược cực và chống dòng chảy ngược về nguồn ngoài; dùng khi USB không đủ dòng cho relay + PZEM |
+| J4 | Module relay (1x3) | 5V, IN, GND; relay kích mức thấp, R 10k kéo lên 3V3 để relay không đóng nhầm khi khởi động |
+| SW1 / SW2 | Nút ON / OFF | bật/tắt relay tại chỗ |
+| D1 | LED trạng thái | |
+| BZ1 | Buzzer chủ động 5 V | kích qua transistor NPN S8050 + diode 1N4148 |
+
+### Bảng chân GPIO
+
+Lấy từ `config.py` của firmware, nên firmware chạy được ngay, không phải sửa code.
+
+| Chức năng | GPIO | Ghi chú |
+|---|---|---|
+| LCD SCK / MOSI | 18 / 23 | SPI(2) |
+| LCD CS / DC / RST | 5 / 21 / 22 | CS có R 10k kéo lên 3V3 (GPIO5 là chân strapping) |
+| SPI MISO | 19 | firmware khai báo cho SPI, **để trống** |
+| Relay | 26 | kích mức thấp, R 10k kéo lên 3V3 |
+| Nút ON / OFF | 32 / 33 | pull-up trong, nhấn = GND |
+| LED trạng thái | 2 | qua R 330 Ω |
+| Buzzer | 25 | PWM → R 1k → S8050 |
+| PZEM RX2 / TX2 | 16 / 17 | UART2, 9600 8N1 |
+
+Bảng đầy đủ 30 chân: [docs/esp32_pin_map.md](docs/esp32_pin_map.md).
+
+## Hình ảnh và tài liệu
+
+| Mặt trên | Mặt dưới (đã lật gương) |
+|---|---|
+| ![Mặt trên](docs/pcb_top_2d.svg) | ![Mặt dưới](docs/pcb_bottom_2d.svg) |
+
+- Sơ đồ nguyên lý: [docs/esp32_energy_monitor_schematic.pdf](docs/esp32_energy_monitor_schematic.pdf)
+- Từng lớp PCB (7 trang): [docs/esp32_energy_monitor_layers.pdf](docs/esp32_energy_monitor_layers.pdf)
+- Bản in 1:1 mặt trên, để ướm linh kiện: [docs/print_1to1_top.pdf](docs/print_1to1_top.pdf)
+- Ảnh 3D: [trên](docs/pcb_3d_top.png), [dưới](docs/pcb_3d_bottom.png), [nghiêng](docs/pcb_3d_iso.png)
+- **Lý do của từng quyết định thiết kế:** [docs/design_notes.md](docs/design_notes.md)
+
+## Trước khi đặt mạch
+
+Ba kích thước dưới đây chưa đo được trên linh kiện thật. In [docs/print_1to1_top.pdf](docs/print_1to1_top.pdf) ở **tỉ lệ 100 %** (tắt "Fit to page"), dùng thước kiểm tra viền board đúng **90 mm**, rồi đặt linh kiện thật lên giấy để so:
+
+1. **ESP32 DevKit:** hai hàng chân có cách nhau đúng 25.4 mm không; anten có nằm ngoài mép trên không; cổng USB có bị linh kiện nào chắn không.
+2. **Màn LCD:** thân màn (vẽ ước lượng 58 × 34.5 mm) có đè lên lỗ vít M3 bên phải không.
+3. **Buzzer:** khoảng cách 2 chân có đúng 7.6 mm không.
+
+## Đặt mạch ở JLCPCB
+
+1. Vào jlcpcb.com và tải lên [fab/esp32_energy_monitor_gerber.zip](fab/esp32_energy_monitor_gerber.zip).
+2. Kiểm tra JLCPCB tự nhận **2 lớp, 90 × 70 mm**.
+3. Chọn dày 1.6 mm, bề mặt HASL; màu tùy ý.
+4. **Không** chọn lắp ráp (PCB Assembly), vì board hàn tay.
+
+Gerber xuất theo hướng dẫn KiCad của JLCPCB: đuôi Protel, file khoan Excellon tách PTH/NPTH. Script xuất cũng tự kiểm: đủ lớp, kích thước viền, đồng nằm trong viền, số lỗ khoan khớp với board.
+
+## Linh kiện
+
+BOM đầy đủ (mở được bằng Excel): [fab/esp32_energy_monitor_bom.csv](fab/esp32_energy_monitor_bom.csv).
+
+| Số lượng | Linh kiện |
+|---|---|
+| 7 | Điện trở 1/4 W: 330 Ω ×1, 1 kΩ ×2, 2 kΩ ×1, 10 kΩ ×3 |
+| 2 | Tụ gốm 100 nF |
+| 2 | Tụ hóa Ø5 mm: 10 µF ×1, 47 µF ×1 (≥ 16 V) |
+| 1 + 1 | Diode 1N4148, diode Schottky 1N5819 |
+| 1 | Transistor NPN S8050 (TO-92) |
+| 1 | LED 5 mm |
+| 1 | Buzzer chủ động 5 V, Ø12 mm |
+| 2 | Nút nhấn 6 × 6 mm 4 chân |
+| 2 + 1 | Header cái 1x15 (đế ESP32), header cái 1x8 (LCD) |
+| 1 + 1 + 1 | Header đực 1x4, 1x3, 1x2 |
+| — | Module rời: ESP32 DevKit V1 30 chân, LCD ST7735 1.8" SPI 8 chân |
+
+## Hàn và cấp điện lần đầu
+
+1. Hàn linh kiện thấp trước: điện trở, diode, rồi tụ gốm, nút, transistor, LED, tụ hóa, buzzer và cuối cùng là các header.
+2. Linh kiện có cực:
+   - **Diode:** vạch trên thân trùng với chữ "K" trên board.
+   - **Tụ hóa:** chân dài là cực + (dấu "+" trên board).
+   - **LED:** chân ngắn / mặt vát là K, cắm vào pad vuông.
+   - **S8050:** thứ tự chân E-B-C theo footprint; xem lại datasheet của lô hàng mình mua.
+3. **Chưa cắm ESP32 và LCD.** Đo bằng đồng hồ:
+   - giữa +5V và GND, giữa 3V3 và GND: không được chập;
+   - cấp 5 V vào J3: chân VIN của đế U1 phải có khoảng 4.5–4.9 V (5 V trừ sụt áp của diode Schottky).
+4. Cắm ESP32 và LCD, nạp firmware, rồi thử lần lượt LED, buzzer, 2 nút, relay và PZEM.
+
+Lưu ý về module relay: một số module relay 5 V kích mức thấp không ngắt hẳn khi chân IN nhận mức cao 3.3 V. Hãy thử với module của bạn trước khi đấu tải.
+
+## Cấu trúc repo
+
+```
+hardware/                 project KiCad (.kicad_pro / .kicad_sch / .kicad_pcb)
+  scripts/                script pcbnew: dựng board, đi dây, DRC, xuất file sản xuất
+lib/                      symbol + footprint ESP32 DevKit 30 chân (make_lib.py sinh ra)
+skidl/                    netlist SKiDL (nguồn kết nối) và script sinh/kiểm sơ đồ
+fab/                      Gerber zip + BOM: thứ cần để đặt mạch
+docs/                     ghi chú thiết kế, PDF, ảnh, báo cáo ERC/DRC, bảng chân
+tools/kicad_config/       bảng thư viện cho kicad-cli (không dùng cấu hình cá nhân)
+```
+
+## Dựng lại từ script
+
+Toàn bộ sơ đồ và layout sinh ra từ script, nên có thể dựng lại từ đầu. Mở thẳng `hardware/esp32_energy_monitor.kicad_pro` bằng KiCad 10 để xem hay sửa tay cũng được.
+
+**Cần cài:**
+- KiCad 10;
+- Python với SKiDL 3.0;
+- Java 25 và Freerouting 2.6.0: tải `freerouting-2.6.0.jar` từ [trang releases của Freerouting](https://github.com/freerouting/freerouting/releases) rồi đặt vào `tools/`.
+
+**Lưu ý:** các script đang ghi cứng đường dẫn cài KiCad trên máy Windows của tác giả (`C:\Users\admin\AppData\Local\Programs\KiCad\10.0`). Sửa các biến `CLI`, `FP_ROOT`, `KICAD_SYM` ở đầu script (và `KICAD10_SYMBOL_DIR` / `KICAD10_FOOTPRINT_DIR` trong `skidl/check_schematic.py`) cho đúng máy bạn. Script tự trỏ `KICAD_CONFIG_HOME` tới `tools/kicad_config`, nên không đụng tới cấu hình KiCad cá nhân của bạn.
+
+**Thứ tự chạy:**
+
+| Bước | Lệnh | Chạy bằng |
+|---|---|---|
+| 1. Thư viện ESP32 | `lib/make_lib.py` | Python bất kỳ, trong `lib/` |
+| 2. Netlist | `skidl/energy_monitor.py` | Python có SKiDL, trong `skidl/` |
+| 3. Sơ đồ | `skidl/make_schematic.py` → `skidl/check_schematic.py` | Python có SKiDL, trong `skidl/` |
+| 4. Luật thiết kế | `hardware/scripts/setup_rules.py` | Python bất kỳ |
+| 5. Đặt linh kiện | `hardware/scripts/build_board.py` | Python của KiCad |
+| 6. Đi dây + phủ đồng | `hardware/scripts/route_board.py` | Python của KiCad |
+| 7. DRC | `hardware/scripts/check_board.py` | Python của KiCad |
+| 8. File sản xuất | `hardware/scripts/make_fab.py` | Python của KiCad |
+
+SKiDL ghi file `.log` / `.erc` vào thư mục đang đứng, nên hãy chạy bước 2–3 trong `skidl/`. Freerouting cho kết quả hơi khác nhau giữa các lần chạy. Sau bước 6, luôn chạy bước 7: DRC phải ra 0 vi phạm, 0 chưa nối, 0 lệch sơ đồ.
