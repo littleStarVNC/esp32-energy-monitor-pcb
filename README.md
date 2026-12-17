@@ -94,7 +94,7 @@ BOM đầy đủ (mở được bằng Excel): [fab/esp32_energy_monitor_bom.csv
 | 2 | Tụ gốm 100 nF |
 | 2 | Tụ hóa Ø5 mm: 10 µF ×1, 47 µF ×1 (≥ 16 V) |
 | 1 + 1 | Diode 1N4148, diode Schottky 1N5819 |
-| 1 | Transistor NPN S8050 (TO-92) |
+| 1 | Transistor NPN S8050 (TO-92; lỗ trên board bước 2.54 mm, bẻ 2 chân ngoài ra khi hàn) |
 | 1 | LED đỏ 5 mm |
 | 1 | Buzzer chủ động 5 V TMB12A05 (Ø12 mm) |
 | 2 | Nút nhấn Omron B3F-4055 (12 × 12 mm, 4 chân) |

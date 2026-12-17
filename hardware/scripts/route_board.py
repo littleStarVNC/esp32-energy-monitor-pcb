@@ -119,7 +119,7 @@ def gnd_zone(board, layer, gnd):
     z.SetNet(gnd)
     z.SetZoneName(f"GND_{'TOP' if layer == P.F_Cu else 'BOT'}")
     z.SetLocalClearance(mm(ZONE_CLEARANCE))
-    z.SetMinThickness(mm(0.25))
+    z.SetMinThickness(mm(0.3))   # > 0.25 (luật bề rộng nối tối thiểu) để bỏ eo đồng hẹp giữa dây và pad
     z.SetPadConnection(P.ZONE_CONNECTION_THERMAL)
     z.SetThermalReliefGap(mm(0.5))
     z.SetThermalReliefSpokeWidth(mm(0.5))

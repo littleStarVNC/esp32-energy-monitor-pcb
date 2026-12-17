@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "energy_monitor.py")
-    (date "12/17/2026 08:03 PM")
+    (date "12/17/2026 09:40 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -382,12 +382,12 @@
       (ref "Q1")
       (value "S8050")
       (description "0.7A Ic, 20V Vce, Low Voltage High Current NPN Transistor, TO-92")
-      (footprint "Package_TO_SOT_THT:TO-92_Inline")
+      (footprint "Package_TO_SOT_THT:TO-92_Inline_Wide")
       (fields
         (field
           (name "Description") "0.7A Ic, 20V Vce, Low Voltage High Current NPN Transistor, TO-92")
         (field
-          (name "Footprint") "Package_TO_SOT_THT:TO-92_Inline")
+          (name "Footprint") "Package_TO_SOT_THT:TO-92_Inline_Wide")
         (field
           (name "Datasheet") "http://www.unisonic.com.tw/datasheet/S8050.pdf")
         (field

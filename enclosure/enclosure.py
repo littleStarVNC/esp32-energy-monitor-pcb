@@ -42,7 +42,7 @@ def ky(y_kicad):           # đổi y KiCad (đi xuống) → Y hộp (đi lên)
 
 # Vị trí trên board (tọa độ KiCad tương đối mép board, đọc từ esp32_energy_monitor.kicad_pcb)
 MOUNT_HOLES = [(4.0, 4.0), (86.0, 4.0), (4.0, 66.0), (86.0, 66.0)]
-SW_CENTERS = [(57.75, 62.70), (73.45, 62.70)]        # tâm thân Omron B3F (SW1 ON, SW2 OFF)
+SW_CENTERS = [(57.00, 62.70), (74.20, 62.70)]        # tâm thân Omron B3F (SW1 ON, SW2 OFF)
 LED_C = (75.27, 49.50)                                # tâm LED 5 mm D1
 BZ_C = (12.80, 50.00)                                 # tâm buzzer BZ1
 U1_X, U1_PIN1_Y, U1_PIN19_Y = 45.0, 2.54, 48.26       # ESP32: hàng chân

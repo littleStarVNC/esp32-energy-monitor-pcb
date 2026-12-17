@@ -56,8 +56,8 @@ PLACE = {
     # LED + 2 nút ở góc dưới-phải, ngay dưới màn hình
     "R1": (61.0, 44.5, 0),
     "D1": (74.0, 49.5, 0),
-    "SW1": (51.5, 60.2, 0),
-    "SW2": (67.2, 60.2, 0),
+    "SW1": (50.75, 60.2, 0),         # cách SW2 đủ xa: khe pad ON/OFF ~1.8 mm (hàn tay)
+    "SW2": (67.95, 60.2, 0),         # SW1/SW2 mỗi nút dời 0.75 mm ra ngoài
     # Relay: J4 1x4 mép trái (JD-VCC, VCC, IN, GND)
     "J4": (2.0, 12.0, 0),
     "R7": (12.0, 25.0, 0),
@@ -65,20 +65,20 @@ PLACE = {
     "J3": (5.6, 30.0, 270),
     "D3": (26.66, 30.0, 180),        # K (pad 1) phía +5V, A (pad 2) phía J3
     "C4": (21.0, 36.5, 0),
-    "C3": (28.0, 50.0, 90),          # 100n sát chân 5V của ESP32
+    "C3": (28.0, 49.0, 90),          # 100n sát chân 5V của ESP32
     # Buzzer + driver ở góc dưới-trái, gần IO25
     "BZ1": (9.0, 50.0, 0),
-    "Q1": (22.0, 52.0, 0),
+    "Q1": (21.0, 53.5, 0),           # TO-92 chân rộng 2.54
     "R2": (10.0, 58.8, 0),
     "R3": (10.0, 63.6, 0),
-    "D2": (24.0, 57.5, 0),
+    "D2": (24.0, 58.3, 0),
 }
 # Vị trí chữ refdes cần chỉnh tay (tránh đè silkscreen khác): (x, y[, góc chữ])
 REF_POS = {"U1": (27.5, 2.6), "J4": (2.0, 9.6), "J3": (2.0, 25.6),
            "J1": (86.0, 36.4), "J2": (88.0, 43.2),
            # refdes của các điện trở xếp chồng đặt bên phải thân, nút đặt cạnh nhãn ON/OFF
            "R6": (74.4, 33.0), "R4": (75.9, 37.0), "R5": (75.9, 40.2), "R1": (74.0, 44.5),
-           "SW1": (59.9, 54.4), "SW2": (75.6, 54.4),
+           "SW1": (59.15, 54.4), "SW2": (76.35, 54.4),
            "D3": (21.6, 27.6), "R2": (6.6, 58.8), "D1": (80.0, 49.5)}
 HOLES = [(4.0, 4.0), (W - 4.0, 4.0), (4.0, H - 4.0), (W - 4.0, H - 4.0)]
 
@@ -287,8 +287,8 @@ def silkscreen(board):
     text(board, "+5V", 11.5, 30.0, 0.9, just="left")
     text(board, "GND", 11.5, 35.08, 0.9, just="left")
     # Nút
-    text(board, "ON", 54.8, 54.4, 1.0)
-    text(board, "OFF", 70.0, 54.4, 1.0)
+    text(board, "ON", 54.05, 54.4, 1.0)
+    text(board, "OFF", 70.75, 54.4, 1.0)
     # Tên dự án
     text(board, "ESP32 Energy Monitor", 38.5, 63.4, 1.2)
     text(board, f"rev {REV}  {datetime.date.today().isoformat()}", 38.5, 65.8, 1.0)

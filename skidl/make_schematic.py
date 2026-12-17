@@ -522,7 +522,7 @@ def build(sh: Sheet):
     sh.wire(nb, sh.P("R3", 1))
     sh.label((227.33, 132.08), "BUZ_B", 0)
     sh.text((195.58, 154.94), "R3 giữ Q1 tắt khi GPIO25 thả nổi lúc boot. D2 xả điện áp ngược.", 1.27)
-    sh.text((195.58, 157.48), "Q1 S8050 TO-92: chân 1=E, 2=B, 3=C (kiểm tra mặt phẳng khi hàn).", 1.27)
+    sh.text((195.58, 157.48), "Q1 S8050 TO-92 (lỗ bước 2.54, bẻ chân ra): 1=E, 2=B, 3=C.", 1.27)
 
 
 def main():

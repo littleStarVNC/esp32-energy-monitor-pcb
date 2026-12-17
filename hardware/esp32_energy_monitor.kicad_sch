@@ -3781,6 +3781,17 @@
 		)
 		(uuid "6f6365e4-7c4f-5c57-abaa-250aa36cf70c")
 	)
+	(text "Q1 S8050 TO-92 (lỗ bước 2.54, bẻ chân ra): 1=E, 2=B, 3=C."
+		(exclude_from_sim no)
+		(at 195.58 157.48 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "71e27f63-dbd7-56c3-a14e-08accadce08c")
+	)
 	(text "1. ESP32 DevKit 38 chân (U1, đế 2 header cái 1x19)"
 		(exclude_from_sim no)
 		(at 13.97 15.24 0)
@@ -3902,17 +3913,6 @@
 			(justify left)
 		)
 		(uuid "bb50e690-dbd7-5070-9c4d-d532fda9a721")
-	)
-	(text "Q1 S8050 TO-92: chân 1=E, 2=B, 3=C (kiểm tra mặt phẳng khi hàn)."
-		(exclude_from_sim no)
-		(at 195.58 157.48 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c9c70538-95c5-5ac6-b301-70e8d543192d")
 	)
 	(text "JD-VCC (5V)"
 		(exclude_from_sim no)
@@ -8061,7 +8061,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
 			(at 238.76 132.08 0)
 			(hide yes)
 			(show_name no)

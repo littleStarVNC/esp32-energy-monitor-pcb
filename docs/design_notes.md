@@ -70,7 +70,7 @@ kicad-cli dùng `KICAD_CONFIG_HOME=pcb\tools\kicad_config`. Thư mục này ch�
 - **Kích thước thân DevKit trên lớp Fab/Courtyard là ƯỚC LƯỢNG** (28.3 mm rộng, anten 11 mm trên chân 1, 4.5 mm dưới chân 15). Phải đo trước Giai đoạn 4 vì nó quyết định vùng anten nhô ra mép board.
 - **R3 10k kéo base Q1 xuống GND** (thêm so với brief). Lý do: lúc boot/reset GPIO25 thả nổi → buzzer có thể kêu.
 - **C3 100n + C4 47µ trên +5V.** Lý do: lọc nguồn cho cuộn relay, buzzer và PZEM, nhất là khi chạy bằng USB.
-- **Giá trị/linh kiện:** R 1/4 W THT (DIN0207, bước 10.16 mm), tụ gốm đĩa 5 mm, tụ hóa Ø5 mm bước 2 mm, LED 5 mm, 1N4148 DO-35, 1N5819 DO-41, S8050 TO-92 thẳng hàng (1=E, 2=B, 3=C theo symbol KiCad), nút 6×6 mm THT, buzzer 12 mm bước 7.6 mm, R5 = 2k (dãy E24).
+- **Giá trị/linh kiện:** R 1/4 W THT (DIN0207, bước 10.16 mm), tụ gốm đĩa 5 mm, tụ hóa Ø5 mm bước 2 mm, LED 5 mm, 1N4148 DO-35, 1N5819 DO-41, S8050 TO-92 chân rộng 2.54 mm (1=E, 2=B, 3=C theo symbol KiCad; xem mục Rà soát hàn tay), nút Omron B3F 12×12 mm THT, buzzer 12 mm bước 7.6 mm, R5 = 2k (dãy E24).
 - **J2 PZEM ghi theo tên chân của PZEM:** chân 2 nối TX của PZEM, chân 3 nối RX của PZEM. Lý do: cắm dây thẳng "TX→TX", nhãn trên silkscreen không bị nhầm.
 - **J3 là header 1x2 2.54 mm** theo brief. Nếu cần dòng lớn hơn hoặc vặn vít thì có thể đổi sang domino 5.08 mm.
 - **PWR_FLAG** đặt trên +5V (nguồn từ USB qua DevKit hoặc từ J3 qua D3, đều là chân thụ động) và GND. +3V3 có chân `power_out` của DevKit nên không cần cờ.
@@ -269,12 +269,12 @@ Người dùng gửi file `Danh sách linh kiện.docx` (thư mục gốc đồ 
   - Lần này còn nhiều chỗ trống giữa U1 và J1, nên Freerouting nối đủ với vài via.
 - **Lỗi của pcbnew 10 cần né:** sau `board.Remove()` (lúc dọn dây trùng), `ZONE.Outline()` trả về `SwigPyObject` trần, gọi `NewOutline()` bị lỗi. Vì vậy `route_board.py` tạo vùng GND **trước** bước dọn dây.
 - **Kết quả lần chạy cuối:**
-  - 163 đoạn dây, 102 via (97 via khâu GND);
+  - 160 đoạn dây, 105 via (100 via khâu GND), sau lần sửa cho hàn tay;
   - nguồn 0.5 mm, tín hiệu 0.25 mm;
   - phủ GND: F.Cu ~5006 mm², B.Cu ~5101 mm².
 - **DRC:** 0 vi phạm, 0 chưa nối, 0 lệch sơ đồ. ERC 0 vi phạm. Netlist sơ đồ = netlist SKiDL (20 net, 23 linh kiện).
 - **Lỗ khoan:**
-  - PTH: 102 via 0.3 mm, 3 × 0.75, 24 × 0.8, 2 × 0.9, 56 × 1.0, 2 × 1.1, 8 × 1.2 (nút B3F), 2 × 1.3 (domino);
+  - PTH: 105 via 0.3 mm, 27 × 0.8 (gồm 3 lỗ Q1), 2 × 0.9, 56 × 1.0, 2 × 1.1, 8 × 1.2 (nút B3F), 2 × 1.3 (domino);
   - NPTH: 4 lỗ M3 3.2 mm, 4 lỗ định vị nút 1.8 mm.
 
 ### Còn ƯỚC LƯỢNG, cần in 1:1 và ướm trước khi đặt
@@ -313,3 +313,23 @@ Script: `enclosure/enclosure.py` (FreeCAD 26.3, chạy không giao diện). Kế
   - vị trí vùng hiển thị LCD trên thân module (giả định giữa thân) và độ cao mặt kính;
   - chiều cao nút B3F-4055 (7.3 mm);
   - mặt sau LCD chỗ trụ tì có linh kiện hay không.
+
+## Rà soát chạy được / lắp khớp / hàn tay (2026-12-17)
+- **Đã kiểm:**
+  - kicad-happy: phân tích sơ đồ, PCB (`--full`), đối chiếu sơ đồ với PCB (0 lỗi đối chiếu);
+  - chân U1 so với `config.py` (khớp hết);
+  - chiều diode, LED, tụ hóa, buzzer;
+  - va chạm 3D giữa các thân linh kiện (FreeCAD, từ STEP của board);
+  - khe giữa các pad khác net (pcbnew).
+- **Kết luận về mạch:** đúng. Các cảnh báo "sát mép" (J1/J2/J4/SW), "+5V_EXT không có nguồn" và "thiếu mã linh kiện" là cố ý hoặc báo nhầm.
+- **Sửa 2 chỗ dễ dính thiếc khi hàn tay:**
+  - **SW1/SW2:** pad oval 2.9 mm của hai nút chỉ cách nhau 0.30 mm (ON ↔ OFF). Mỗi nút dời 0.75 mm ra ngoài (SW1 x 51.5 → 50.75, SW2 67.2 → 67.95), khe còn 1.81 mm.
+    - Không dời một mình SW1 1.5 mm: ống dẫn hướng nút trên nắp sẽ lấn 0.2 mm vào vùng đầu cáp USB-C (script hộp báo va chạm).
+  - **Q1:** đổi `TO-92_Inline` (bước 1.27, khe pad 0.22 mm, viền đồng quanh lỗ 0.15 mm) sang `TO-92_Inline_Wide` (bước 2.54, pad Ø1.5, lỗ 0.8, khe ~1 mm). Khi hàn, bẻ hai chân ngoài ra.
+    - Để vùng chiếm chỗ không chồng nhau: Q1 (22, 52) → (21, 53.5), C3 (28, 50) → (28, 49), D2 (24, 57.5) → (24, 58.3).
+- **Phủ GND:** bề rộng tối thiểu của lớp phủ tăng 0.25 → 0.3 mm. Với vị trí mới, đường GND từ SW1 tới R3 và dây BUZ_B cắt lớp phủ, để lại eo đồng 0.15–0.22 mm (DRC cảnh báo `connection_width`). Ở 0.3 mm, KiCad bỏ luôn các eo này.
+- **Kết quả:**
+  - DRC 0/0/0; Gerber tự kiểm đạt;
+  - hộp không va chạm; tâm nút trong `enclosure.py` là (57.00, 62.70) và (74.20, 62.70);
+  - khe pad khác net nhỏ nhất giữa hai linh kiện khác nhau là 1.4 mm (C1–C2);
+  - khe nhỏ nhất trong cùng một linh kiện là 0.4 mm (tụ hóa bước 2 mm, footprint chuẩn).
