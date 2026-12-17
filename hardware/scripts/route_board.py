@@ -43,58 +43,8 @@ def strip(board):
             board.Remove(z)
 
 
-LCD_W = 0.3   # dây LCD đi tay (≥ 0.25)
-
-
-def pad_xy(fp, num):
-    p = fp.FindPadByNumber(str(num)).GetPosition()
-    return P.ToMM(p.x) - OX, P.ToMM(p.y) - OY
-
-
-def track(board, pts, layer, net, w=LCD_W):
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-        t = P.PCB_TRACK(board)
-        t.SetStart(V(x1, y1))
-        t.SetEnd(V(x2, y2))
-        t.SetWidth(mm(w))
-        t.SetLayer(layer)
-        t.SetNet(net)
-        t.SetLocked(True)
-        board.Add(t)
-
-
-def lcd_bus(board):
-    """Đi tay 5 dây SPI của LCD (khóa lại để Freerouting giữ nguyên).
-
-    Thứ tự chân hai đầu không khớp: ở U1 (trên→dưới) MOSI, RST, DC, SCK, CS;
-    ở J1 SCK, MOSI, RST, DC, CS. Nên MOSI/RST/DC/CS đi song song 45° trên F.Cu,
-    còn SCK chui dưới B.Cu qua bó dây rồi lên F.Cu bằng 1 via, phía trên MOSI.
-    Mỗi dây: ngang khỏi chân U1 → chéo 45° → ngang vào chân J1.
-    """
-    u = board.FindFootprintByReference("U1")
-    j = board.FindFootprintByReference("J1")
-    net = lambda n: board.FindNet(n)
-    # (net, pad U1, pad J1, khoảng ngang trước khi bẻ chéo, mm)
-    for name, pu, pj, run in (("/LCD_MOSI", 16, 4, 1.44), ("/LCD_RST", 17, 5, 1.38),
-                              ("/LCD_DC", 20, 6, 6.0), ("/LCD_CS", 23, 7, 10.62)):
-        (xu, yu), (xj, yj) = pad_xy(u, pu), pad_xy(j, pj)
-        s = xu + run
-        track(board, [(xu, yu), (s, yu), (s + (yj - yu), yj), (xj, yj)], P.F_Cu, net(name))
-    (xu, yu), (xj, yj) = pad_xy(u, 22), pad_xy(j, 3)
-    vx = xu + 19.3
-    track(board, [(xu, yu), (vx, yu)], P.B_Cu, net("/LCD_SCK"))
-    track(board, [(vx, yu), (vx + (yj - yu), yj), (xj, yj)], P.F_Cu, net("/LCD_SCK"))
-    v = P.PCB_VIA(board)
-    v.SetPosition(V(vx, yu))
-    v.SetWidth(mm(VIA_D))
-    v.SetDrill(mm(VIA_DRILL))
-    v.SetNet(net("/LCD_SCK"))
-    v.SetLocked(True)
-    board.Add(v)
-
-
 def dedupe(board):
-    """Sau khi nạp SES, bỏ bản sao trùng của các dây/via đã khóa."""
+    """Sau khi nạp SES, bỏ bản sao trùng (nếu có dây/via khóa sẵn trước khi route)."""
     def key(t):
         a, b = (t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)
         return (t.GetClass(), t.GetLayer() if t.GetClass() == "PCB_TRACK" else -1,
@@ -215,13 +165,14 @@ def stitch(board, zones, gnd):
 def main():
     board = P.LoadBoard(BOARD)
     strip(board)
-    lcd_bus(board)
     freeroute(board)
+    # Tạo vùng GND TRƯỚC khi xóa dây thừa: sau board.Remove(), bản pcbnew 10 trả
+    # ZONE.Outline() về SwigPyObject trần (mất kiểu), không gọi NewOutline() được.
+    gnd = board.FindNet("GND")
+    zones = [gnd_zone(board, P.F_Cu, gnd), gnd_zone(board, P.B_Cu, gnd)]
     d = dedupe(board) + merge_tiny(board)
     if d:
         print(f"Dọn {d} dây/via trùng hoặc quá ngắn sau khi nạp SES")
-    gnd = board.FindNet("GND")
-    zones = [gnd_zone(board, P.F_Cu, gnd), gnd_zone(board, P.B_Cu, gnd)]
     fill(board)
     n = stitch(board, zones, gnd)
     for z in zones:

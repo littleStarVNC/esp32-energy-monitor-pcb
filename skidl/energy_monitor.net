@@ -2,7 +2,7 @@
   (version "D")
   (design
     (source "energy_monitor.py")
-    (date "12/17/2026 04:19 PM")
+    (date "12/17/2026 08:03 PM")
     (tool "SKiDL (3.0.0)")
     (sheet
       (number 1)
@@ -57,7 +57,7 @@
         (field
           (name "SKiDL Tag") "#FLG1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:199"))
+          (name "SKiDL Line") "energy_monitor.py:208"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -81,7 +81,7 @@
         (field
           (name "SKiDL Tag") "#FLG2")
         (field
-          (name "SKiDL Line") "energy_monitor.py:199"))
+          (name "SKiDL Line") "energy_monitor.py:208"))
       (libsource
         (lib "power")
         (part "PWR_FLAG"))
@@ -105,7 +105,7 @@
         (field
           (name "SKiDL Tag") "BZ1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:146"))
+          (name "SKiDL Line") "energy_monitor.py:151"))
       (libsource
         (lib "Device")
         (part "Buzzer"))
@@ -129,7 +129,7 @@
         (field
           (name "SKiDL Tag") "C1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:53"))
+          (name "SKiDL Line") "energy_monitor.py:54"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -153,7 +153,7 @@
         (field
           (name "SKiDL Tag") "C2")
         (field
-          (name "SKiDL Line") "energy_monitor.py:57"))
+          (name "SKiDL Line") "energy_monitor.py:58"))
       (libsource
         (lib "Device")
         (part "C_Polarized"))
@@ -177,7 +177,7 @@
         (field
           (name "SKiDL Tag") "C3")
         (field
-          (name "SKiDL Line") "energy_monitor.py:53"))
+          (name "SKiDL Line") "energy_monitor.py:54"))
       (libsource
         (lib "Device")
         (part "C"))
@@ -201,7 +201,7 @@
         (field
           (name "SKiDL Tag") "C4")
         (field
-          (name "SKiDL Line") "energy_monitor.py:57"))
+          (name "SKiDL Line") "energy_monitor.py:58"))
       (libsource
         (lib "Device")
         (part "C_Polarized"))
@@ -225,7 +225,7 @@
         (field
           (name "SKiDL Tag") "D1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:136"))
+          (name "SKiDL Line") "energy_monitor.py:141"))
       (libsource
         (lib "Device")
         (part "LED"))
@@ -249,7 +249,7 @@
         (field
           (name "SKiDL Tag") "D2")
         (field
-          (name "SKiDL Line") "energy_monitor.py:147"))
+          (name "SKiDL Line") "energy_monitor.py:152"))
       (libsource
         (lib "Device")
         (part "D"))
@@ -273,7 +273,7 @@
         (field
           (name "SKiDL Tag") "D3")
         (field
-          (name "SKiDL Line") "energy_monitor.py:187"))
+          (name "SKiDL Line") "energy_monitor.py:196"))
       (libsource
         (lib "Device")
         (part "D"))
@@ -297,7 +297,7 @@
         (field
           (name "SKiDL Tag") "J1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:63"))
+          (name "SKiDL Line") "energy_monitor.py:64"))
       (libsource
         (lib "Connector_Generic")
         (part "Conn_01x08"))
@@ -321,7 +321,7 @@
         (field
           (name "SKiDL Tag") "J2")
         (field
-          (name "SKiDL Line") "energy_monitor.py:63"))
+          (name "SKiDL Line") "energy_monitor.py:64"))
       (libsource
         (lib "Connector_Generic")
         (part "Conn_01x04"))
@@ -333,22 +333,22 @@
     (comp
       (ref "J3")
       (value "5V_IN")
-      (description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
       (fields
         (field
-          (name "Description") "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J3")
         (field
-          (name "SKiDL Line") "energy_monitor.py:63"))
+          (name "SKiDL Line") "energy_monitor.py:193"))
       (libsource
-        (lib "Connector_Generic")
-        (part "Conn_01x02"))
+        (lib "Connector")
+        (part "Screw_Terminal_01x02"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -357,22 +357,22 @@
     (comp
       (ref "J4")
       (value "RELAY")
-      (description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
-      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+      (description "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
       (fields
         (field
-          (name "Description") "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+          (name "Description") "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)")
         (field
-          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical")
+          (name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "J4")
         (field
-          (name "SKiDL Line") "energy_monitor.py:63"))
+          (name "SKiDL Line") "energy_monitor.py:64"))
       (libsource
         (lib "Connector_Generic")
-        (part "Conn_01x03"))
+        (part "Conn_01x04"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -393,7 +393,7 @@
         (field
           (name "SKiDL Tag") "Q1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:145"))
+          (name "SKiDL Line") "energy_monitor.py:150"))
       (libsource
         (lib "Transistor_BJT")
         (part "S8050"))
@@ -417,7 +417,7 @@
         (field
           (name "SKiDL Tag") "R1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -441,7 +441,7 @@
         (field
           (name "SKiDL Tag") "R2")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -465,7 +465,7 @@
         (field
           (name "SKiDL Tag") "R3")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -489,7 +489,7 @@
         (field
           (name "SKiDL Tag") "R4")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -513,7 +513,7 @@
         (field
           (name "SKiDL Tag") "R5")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -537,7 +537,7 @@
         (field
           (name "SKiDL Tag") "R6")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -561,7 +561,7 @@
         (field
           (name "SKiDL Tag") "R7")
         (field
-          (name "SKiDL Line") "energy_monitor.py:49"))
+          (name "SKiDL Line") "energy_monitor.py:50"))
       (libsource
         (lib "Device")
         (part "R"))
@@ -574,18 +574,18 @@
       (ref "SW1")
       (value "ON")
       (description "Push button switch, generic, two pins")
-      (footprint "Button_Switch_THT:SW_PUSH_6mm")
+      (footprint "Button_Switch_THT:SW_SPST_Omron_B3F-40xx")
       (fields
         (field
           (name "Description") "Push button switch, generic, two pins")
         (field
-          (name "Footprint") "Button_Switch_THT:SW_PUSH_6mm")
+          (name "Footprint") "Button_Switch_THT:SW_SPST_Omron_B3F-40xx")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "SW1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:159"))
+          (name "SKiDL Line") "energy_monitor.py:164"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -598,18 +598,18 @@
       (ref "SW2")
       (value "OFF")
       (description "Push button switch, generic, two pins")
-      (footprint "Button_Switch_THT:SW_PUSH_6mm")
+      (footprint "Button_Switch_THT:SW_SPST_Omron_B3F-40xx")
       (fields
         (field
           (name "Description") "Push button switch, generic, two pins")
         (field
-          (name "Footprint") "Button_Switch_THT:SW_PUSH_6mm")
+          (name "Footprint") "Button_Switch_THT:SW_SPST_Omron_B3F-40xx")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "SW2")
         (field
-          (name "SKiDL Line") "energy_monitor.py:160"))
+          (name "SKiDL Line") "energy_monitor.py:165"))
       (libsource
         (lib "Switch")
         (part "SW_Push"))
@@ -620,23 +620,23 @@
       (tstamps "7c5f82e1-e6ee-534e-8457-a60c4c3a8cf6"))
     (comp
       (ref "U1")
-      (value "ESP32_DevKit_30pin")
-      (description "DOIT ESP32 DevKit V1, 30 chan, 2 hang cach 25.4 mm, cam qua 2 header cai 1x15")
-      (footprint "esp32_energy_monitor:ESP32_DevKit_30pin_W25.4mm")
+      (value "ESP32_DevKit_38pin")
+      (description "ESP32 DevKit 38 chan (DevKitC, USB-C, CP2102), 2 hang cach 25.4 mm, cam qua 2 header cai 1x19")
+      (footprint "esp32_energy_monitor:ESP32_DevKit_38pin_W25.4mm")
       (fields
         (field
-          (name "Description") "DOIT ESP32 DevKit V1, 30 chan, 2 hang cach 25.4 mm, cam qua 2 header cai 1x15")
+          (name "Description") "ESP32 DevKit 38 chan (DevKitC, USB-C, CP2102), 2 hang cach 25.4 mm, cam qua 2 header cai 1x19")
         (field
-          (name "Footprint") "esp32_energy_monitor:ESP32_DevKit_30pin_W25.4mm")
+          (name "Footprint") "esp32_energy_monitor:ESP32_DevKit_38pin_W25.4mm")
         (field
           (name "Datasheet"))
         (field
           (name "SKiDL Tag") "U1")
         (field
-          (name "SKiDL Line") "energy_monitor.py:90"))
+          (name "SKiDL Line") "energy_monitor.py:92"))
       (libsource
         (lib "esp32_energy_monitor")
-        (part "ESP32_DevKit_30pin"))
+        (part "ESP32_DevKit_38pin"))
       (sheetpath
         (names "/")
         (tstamps "/"))
@@ -664,6 +664,10 @@
         (pin "8")
         (pintype "PASSIVE"))
       (node
+        (ref "J4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
         (ref "R6")
         (pin "1")
         (pintype "PASSIVE"))
@@ -673,7 +677,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "30")
+        (pin "1")
         (pintype "POWER-OUT")))
     (net
       (code 2)
@@ -713,7 +717,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "15")
+        (pin "19")
         (pintype "POWER-IN")))
     (net
       (code 3)
@@ -737,7 +741,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "7")
+        (pin "8")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 5)
@@ -749,7 +753,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "6")
+        (pin "7")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 6)
@@ -793,7 +797,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "8")
+        (pin "9")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 9)
@@ -837,7 +841,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "J4")
-        (pin "3")
+        (pin "4")
         (pintype "PASSIVE"))
       (node
         (ref "Q1")
@@ -865,7 +869,11 @@
         (pintype "POWER-IN"))
       (node
         (ref "U1")
-        (pin "29")
+        (pin "32")
+        (pintype "POWER-IN"))
+      (node
+        (ref "U1")
+        (pin "38")
         (pintype "POWER-IN")))
     (net
       (code 10)
@@ -881,7 +889,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "23")
+        (pin "29")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 11)
@@ -893,7 +901,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "20")
+        (pin "33")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 12)
@@ -905,7 +913,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "16")
+        (pin "37")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 13)
@@ -917,7 +925,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "17")
+        (pin "36")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 14)
@@ -929,7 +937,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "22")
+        (pin "30")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 15)
@@ -953,7 +961,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "27")
+        (pin "24")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 17)
@@ -973,7 +981,7 @@
       (class "Default")
       (node
         (ref "J4")
-        (pin "2")
+        (pin "3")
         (pintype "PASSIVE"))
       (node
         (ref "R7")
@@ -981,7 +989,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "9")
+        (pin "10")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 19)
@@ -997,7 +1005,7 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "25")
+        (pin "27")
         (pintype "BIDIRECTIONAL")))
     (net
       (code 20)
@@ -1009,5 +1017,5 @@
         (pintype "PASSIVE"))
       (node
         (ref "U1")
-        (pin "24")
+        (pin "28")
         (pintype "BIDIRECTIONAL")))))

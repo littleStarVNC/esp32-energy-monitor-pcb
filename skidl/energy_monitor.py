@@ -41,8 +41,9 @@ FP_1N4148 = "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 FP_1N5819 = "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 FP_TO92 = "Package_TO_SOT_THT:TO-92_Inline"
 FP_BUZ = "Buzzer_Beeper:Buzzer_12x9.5RM7.6"
-FP_SW = "Button_Switch_THT:SW_PUSH_6mm"
-FP_ESP = "esp32_energy_monitor:ESP32_DevKit_30pin_W25.4mm"
+FP_SW = "Button_Switch_THT:SW_SPST_Omron_B3F-40xx"      # Omron B3F-4055 12x12 mm
+FP_ESP = "esp32_energy_monitor:ESP32_DevKit_38pin_W25.4mm"
+FP_TERM = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 
 
 def R(ref, value):
@@ -64,7 +65,7 @@ def header(ref, n, value, female=False):
 
 
 # --------------------------------------------------------------------- nets
-v5 = Net("+5V")          # = chân VIN của DevKit (USB qua diode của DevKit, hoặc J3 qua D3)
+v5 = Net("+5V")          # = chân 5V của DevKit (USB qua diode của DevKit, hoặc J3 qua D3)
 v3 = Net("+3V3")         # = chân 3V3 của DevKit (ổn áp trên DevKit)
 gnd = Net("GND")
 v5_in = Net("+5V_EXT")   # 5 V ngoài trước diode chống ngược
@@ -87,33 +88,37 @@ uart2_rx = Net("UART2_RX")    # GPIO16 sau cầu chia 1k/2k
 uart2_tx = Net("UART2_TX")    # GPIO17 -> chân RX của PZEM
 
 # -------------------------------------------------------------------- ESP32
-u1 = Part("esp32_energy_monitor", "ESP32_DevKit_30pin", ref="U1",
-          value="ESP32_DevKit_30pin", footprint=FP_ESP)
+# DevKit 38 chân (DevKitC, USB-C, CP2102) theo "Danh sách linh kiện.docx"
+u1 = Part("esp32_energy_monitor", "ESP32_DevKit_38pin", ref="U1",
+          value="ESP32_DevKit_38pin", footprint=FP_ESP)
 pin = {p.name: p for p in u1.pins}
-# Vì DevKit có 2 chân tên GND, lấy theo số chân.
+# DevKit có 3 chân tên GND, lấy theo số chân.
 u1[14] += gnd
-u1[29] += gnd
-pin["VIN"] += v5
+u1[32] += gnd
+u1[38] += gnd
+pin["5V"] += v5
 pin["3V3"] += v3
-pin["D18"] += lcd_sck
-pin["D23"] += lcd_mosi
-pin["D5"] += lcd_cs
-pin["D21"] += lcd_dc
-pin["D22"] += lcd_rst
-pin["D26"] += relay_in
-pin["D32"] += btn_on
-pin["D33"] += btn_off
-pin["D2"] += led_gpio
-pin["D25"] += buz_pwm
+pin["IO18"] += lcd_sck
+pin["IO23"] += lcd_mosi
+pin["IO5"] += lcd_cs
+pin["IO21"] += lcd_dc
+pin["IO22"] += lcd_rst
+pin["IO26"] += relay_in
+pin["IO32"] += btn_on
+pin["IO33"] += btn_off
+pin["IO2"] += led_gpio
+pin["IO25"] += buz_pwm
 pin["RX2/IO16"] += uart2_rx
 pin["TX2/IO17"] += uart2_tx
-# Không dùng. D19 = MISO của SPI(2), code chiếm nên để trống, không nối gì khác.
-for name in ("EN", "VP/IO36", "VN/IO39", "D34", "D35", "D27", "D14", "D12", "D13",
-             "TX0/IO1", "RX0/IO3", "D19", "D4", "D15"):
+# Không dùng. IO19 = MISO của SPI(2), code chiếm nên để trống. IO0 = strapping (nút BOOT).
+# SD0..SD3/CMD/CLK nối flash trong module: tuyệt đối không dùng.
+for name in ("EN", "VP/IO36", "VN/IO39", "IO34", "IO35", "IO27", "IO14", "IO12", "IO13",
+             "SD2/IO9", "SD3/IO10", "CMD/IO11", "TX0/IO1", "RX0/IO3", "IO19", "IO4", "IO0",
+             "IO15", "SD1/IO8", "SD0/IO7", "CLK/IO6"):
     pin[name] += NC
 
 # ---------------------------------------------------------- J1 LCD ST7735
-# Thứ tự in trên module (trái->phải): GND VDD SCL SDA RST DC DS BLK
+# Thứ tự in trên module (trái->phải): GND VDD SCL SDA RST DC CS BLK
 j1 = header("J1", 8, "LCD_ST7735", female=True)
 j1[1] += gnd
 j1[2] += v3          # VDD
@@ -162,10 +167,13 @@ btn_on & sw1 & gnd      # pull-up trong ESP32, nhấn = GND
 btn_off & sw2 & gnd
 
 # ------------------------------------------------------------ J4 Relay header
-j4 = header("J4", 3, "RELAY")
-j4[1] += v5
-j4[2] += relay_in
-j4[3] += gnd
+# Module RY-RL5V101 có optocoupler + jumper VCC-JD_VCC: RÚT jumper, VCC (phía opto) = 3V3
+# để mức cao 3.3 V tắt hẳn opto; JD-VCC (cuộn relay) = 5 V.
+j4 = header("J4", 4, "RELAY")
+j4[1] += v5          # JD-VCC
+j4[2] += v3          # VCC
+j4[3] += relay_in    # IN
+j4[4] += gnd
 r7 = R("R7", "10k")     # giữ IN = mức cao (relay nhả) khi ESP32 đang boot/reset
 v3 & r7 & relay_in
 
@@ -181,7 +189,8 @@ pzem_tx & r4 & uart2_rx     # 5 V * 2k/(1k+2k) = 3.33 V vào GPIO16
 uart2_rx & r5 & gnd
 
 # ------------------------------------------------------ J3 nguồn 5 V ngoài
-j3 = header("J3", 2, "5V_IN")
+# Domino vặn vít 5.08 mm, nhận 5 V từ HLK-PM01 (module AC/DC nằm ngoài board)
+j3 = Part("Connector", "Screw_Terminal_01x02", ref="J3", value="5V_IN", footprint=FP_TERM)
 j3[1] += v5_in
 j3[2] += gnd
 d3 = Part("Device", "D", ref="D3", value="1N5819", footprint=FP_1N5819)

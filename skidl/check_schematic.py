@@ -151,46 +151,50 @@ FUNC = {
     "LCD_CS": ("LCD CS (R6 10k kéo lên 3V3)", "J1-7 DS"),
     "LCD_DC": ("LCD DC", "J1-6 DC"),
     "LCD_RST": ("LCD RST", "J1-5 RST"),
-    "RELAY_IN": ("Relay, kích mức thấp (R7 10k kéo lên 3V3)", "J4-2 IN"),
+    "RELAY_IN": ("Relay, kích mức thấp (R7 10k kéo lên 3V3)", "J4-3 IN"),
     "BTN_ON": ("Nút ON, pull-up trong", "SW1"),
     "BTN_OFF": ("Nút OFF, pull-up trong", "SW2"),
     "LED_STAT": ("LED trạng thái", "R1 330 -> D1"),
     "BUZ_PWM": ("Buzzer PWM", "R2 1k -> Q1 S8050"),
     "UART2_RX": ("UART2 RX <- PZEM TX (chia áp 1k/2k)", "R4/R5 <- J2-2"),
     "UART2_TX": ("UART2 TX -> PZEM RX", "J2-3"),
-    "+5V": ("Nguồn 5 V", "J2-1, J4-1, BZ1, D3"),
-    "+3V3": ("Nguồn 3.3 V (ổn áp DevKit)", "J1-2, J1-8, R6, R7"),
+    "+5V": ("Nguồn 5 V", "J2-1, J4-1 (JD-VCC), BZ1, D3"),
+    "+3V3": ("Nguồn 3.3 V (ổn áp DevKit)", "J1-2, J1-8, J4-2 (VCC), R6, R7"),
     "GND": ("Mass", ""),
 }
 
 
 def write_pin_table(s_nets):
     sys.path.insert(0, os.path.join(PCB, "lib"))
-    from make_lib import LEFT, RIGHT  # noqa: E402
+    from make_lib import PINS  # noqa: E402
     pin_net = {pin: name for name, nodes in s_nets.items() for ref, pin in nodes if ref == "U1"}
+    notes = {"IO19": "— để trống: MISO của SPI(2), code chiếm",
+             "IO0": "— để trống: chân strapping (nút BOOT)"}
     rows = []
-    for i, (name, _) in enumerate(LEFT + RIGHT, 1):
+    for num, side, name, _ in PINS:          # trái trên->dưới, rồi phải trên->dưới
         silk = name.split("/")[0]
         if "/IO" in name:
             gpio = name.split("/IO")[1]
-        elif silk.startswith("D") and silk[1:].isdigit():
-            gpio = silk[1:]
+        elif silk.startswith("IO"):
+            gpio = silk[2:]
         else:
             gpio = ""
-        net = pin_net.get(str(i), "")
+        net = pin_net.get(str(num), "")
         func, to = FUNC.get(net, ("— để trống (no-connect)", ""))
-        if silk == "D19":
-            func = "— để trống: MISO của SPI(2), code chiếm"
-        side = "trái" if i <= 15 else "phải"
-        rows.append([i, side, silk, gpio, net or "NC", func, to])
+        if silk in notes:
+            func = notes[silk]
+        elif silk in ("SD0", "SD1", "SD2", "SD3", "CMD", "CLK"):
+            func = "— để trống: nối flash trong module, KHÔNG dùng"
+        rows.append([num, "trái" if side == "L" else "phải", silk, gpio, net or "NC", func, to])
     hdr = ["Chân", "Hàng", "Silkscreen", "GPIO", "Net", "Chức năng", "Nối tới"]
     with open(os.path.join(DOCS, "esp32_pin_map.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(hdr)
         w.writerows(rows)
-    md = ["# Bảng net → chân ESP32 DevKit 30 chân (U1)", "",
+    md = ["# Bảng net → chân ESP32 DevKit 38 chân (U1)", "",
           "Sinh tự động bởi `pcb/skidl/check_schematic.py` từ netlist SKiDL. "
-          "Số chân: 1–15 hàng trái, 16–30 hàng phải, tính từ đầu anten xuống (nhìn mặt linh kiện).", "",
+          "Số chân theo ảnh của người bán: hàng trái 1→19 và hàng phải 38→20, "
+          "đọc từ đầu anten xuống (nhìn mặt linh kiện). Hai hàng cách nhau 25.4 mm.", "",
           "| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
     md += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     md += ["", "## Theo net", "", "| Net | GPIO | Chân U1 |", "|---|---|---|"]

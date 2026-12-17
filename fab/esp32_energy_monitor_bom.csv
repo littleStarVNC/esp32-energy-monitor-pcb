@@ -1,22 +1,27 @@
 ﻿STT,Ký hiệu,Số lượng,Giá trị,Mô tả / quy cách mua,Footprint
-1,BZ1,1,Buzzer_5V_active,"Buzzer CHỦ ĐỘNG 5 V, Ø12 mm, bước chân 7.6 mm",Buzzer_12x9.5RM7.6
+1,BZ1,1,Buzzer_5V_active,"Buzzer CHỦ ĐỘNG 5 V TMB12A05, Ø12×9 mm, bước chân 7.6 mm",Buzzer_12x9.5RM7.6
 2,"C1, C3",2,100n,"Tụ gốm đĩa 100 nF 50 V (104), bước chân 5 mm",C_Disc_D5.0mm_W2.5mm_P5.00mm
 3,C2,1,10u,"Tụ hóa 10 µF ≥16 V, Ø5 mm, bước chân 2 mm",CP_Radial_D5.0mm_P2.00mm
 4,C4,1,47u,"Tụ hóa 47 µF ≥16 V, Ø5 mm, bước chân 2 mm",CP_Radial_D5.0mm_P2.00mm
-5,D1,1,LED_5mm,"LED 5 mm (màu tùy chọn); chân dài = A, chân ngắn/mặt vát = K",LED_D5.0mm
+5,D1,1,LED_5mm,"LED đỏ 5 mm; chân dài = A, chân ngắn/mặt vát = K",LED_D5.0mm
 6,D2,1,1N4148,"Diode 1N4148, DO-35",D_DO-35_SOD27_P7.62mm_Horizontal
 7,D3,1,1N5819,"Diode Schottky 1N5819 1 A 40 V, DO-41",D_DO-41_SOD81_P10.16mm_Horizontal
 8,J1,1,LCD_ST7735,"Header CÁI 1x8 2.54 mm (cắm LCD ST7735 1.8"")",PinSocket_1x08_P2.54mm_Vertical
 9,J2,1,PZEM_TTL,Header ĐỰC 1x4 2.54 mm (PZEM-004T: 5V/TX/RX/GND),PinHeader_1x04_P2.54mm_Vertical
-10,J3,1,5V_IN,Header ĐỰC 1x2 2.54 mm (nguồn 5 V ngoài),PinHeader_1x02_P2.54mm_Vertical
-11,J4,1,RELAY,Header ĐỰC 1x3 2.54 mm (module relay: 5V/IN/GND),PinHeader_1x03_P2.54mm_Vertical
+10,J3,1,5V_IN,"Domino vặn vít 2P bước 5.08 mm (KF301-2P / DG301), nhận 5 V từ HLK-PM01","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+11,J4,1,RELAY,"Header ĐỰC 1x4 2.54 mm (module relay: JD-VCC/VCC/IN/GND, rút jumper)",PinHeader_1x04_P2.54mm_Vertical
 12,Q1,1,S8050,"Transistor NPN S8050, TO-92 (thứ tự chân E-B-C — kiểm tra theo datasheet lô hàng)",TO-92_Inline
 13,R1,1,330,"Điện trở 1/4 W ±1% THT (thân 6.3 mm, bước chân 10.16 mm)",R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 14,"R2, R4",2,1k,"Điện trở 1/4 W ±1% THT (thân 6.3 mm, bước chân 10.16 mm)",R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 15,"R3, R6, R7",3,10k,"Điện trở 1/4 W ±1% THT (thân 6.3 mm, bước chân 10.16 mm)",R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 16,R5,1,2k,"Điện trở 1/4 W ±1% THT (thân 6.3 mm, bước chân 10.16 mm)",R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-17,SW1,1,ON,Nút nhấn 6×6 mm THT 4 chân,SW_PUSH_6mm
-18,SW2,1,OFF,Nút nhấn 6×6 mm THT 4 chân,SW_PUSH_6mm
-19,U1,2,ESP32_DevKit_30pin,Header CÁI 1x15 2.54 mm ×2 — đế cắm ESP32 DevKit 30 chân (2 hàng cách 25.4 mm),ESP32_DevKit_30pin_W25.4mm
-20,(module rời),1,ESP32 DevKit 30 chân,"ESP32-WROOM-32 DevKit V1 30 chân, cắm lên đế U1",-
-21,(module rời),1,"LCD ST7735 1.8""","Màn TFT 1.8"" 128×160 SPI 8 chân, cắm vào J1",-
+17,SW1,1,ON,"Nút nhấn Omron B3F-4055 12×12 mm, cao 7.3 mm, THT 4 chân",SW_SPST_Omron_B3F-40xx
+18,SW2,1,OFF,"Nút nhấn Omron B3F-4055 12×12 mm, cao 7.3 mm, THT 4 chân",SW_SPST_Omron_B3F-40xx
+19,U1,2,ESP32_DevKit_38pin,Header CÁI 1x19 2.54 mm ×2 — đế cắm ESP32 DevKit 38 chân (2 hàng cách 25.4 mm),ESP32_DevKit_38pin_W25.4mm
+20,(module rời),1,ESP32 CP2102 USB-C,"ESP32-WROOM-32 DevKit 38 chân (DevKitC), cắm lên đế U1",-
+21,(module rời),1,"LCD ST7735S 1.8""","Màn TFT 1.8"" 128×160 SPI 8 chân, cắm vào J1",-
+22,(ngoài board),1,PZEM-004T V3.0 100A,"Module đo điện, nối J2 bằng dây Dupont (phía TTL)",-
+23,(ngoài board),1,PZCT-02 100A/100mA,Biến dòng (CT) đi kèm PZEM,-
+24,(ngoài board),1,RY-RL5V101,"Module relay 1 kênh 5 V có opto, nối J4",-
+25,(ngoài board),1,HLK-PM01,"Nguồn AC/DC 5 V 3 W, ngõ ra nối domino J3",-
+26,(ngoài board),1,SOPOKA T32,Ổ cắm tải 3 cửa,-

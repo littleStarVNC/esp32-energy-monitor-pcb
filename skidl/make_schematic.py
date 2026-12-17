@@ -402,6 +402,15 @@ class Sheet:
 
 
 # =========================================================== BỐ CỤC
+def power_up(sh, ref, pin, net, dx, dy):
+    """Chân header hướng trái: kéo dây sang trái dx rồi lên dy, đặt ký hiệu nguồn chỉ lên
+    (tránh chữ của ký hiệu nguồn đè nhãn net ở chân kế bên)."""
+    x, y = sh.P(ref, pin)
+    corner, top = (snap(x - dx), y), (snap(x - dx), snap(y - dy))   # snap: tránh sai số float
+    sh.wire((x, y), corner, top)
+    sh.power(top, net, (0, -1))
+
+
 def build(sh: Sheet):
     G = 2.54
     # Khung 2 hàng x 3 cột trên A4 ngang (297 x 210 mm), khung tên KiCad ở góc dưới phải.
@@ -409,17 +418,17 @@ def build(sh: Sheet):
     R1, R2, R3 = 12.7, 96.52, 160.02
 
     # ------------------------------------------------ Khối 1: ESP32
-    sh.frame(C1, R1, C2 - G, R2 - G, "1. ESP32 DevKit 30 chân (U1, cắm qua 2 header cái 1x15)")
-    sh.place("U1", 54.61, 54.61, ref_at=(54.61, 32.385), val_at=(54.61, 76.835))
-    sh.text((15.24, 82.55), "Chân để trống có dấu X. D19 = MISO của SPI(2): code chiếm, KHÔNG nối gì.", 1.27)
-    sh.text((15.24, 85.09), "+5V = chân VIN (USB qua diode trên DevKit, hoặc 5V ngoài qua D3).", 1.27)
-    sh.text((15.24, 87.63), "+3V3 = chân 3V3 từ ổn áp trên DevKit.", 1.27)
+    sh.frame(C1, R1, C2 - G, R2 - G, "1. ESP32 DevKit 38 chân (U1, đế 2 header cái 1x19)")
+    sh.place("U1", 54.61, 49.53, ref_at=(54.61, 22.86), val_at=(54.61, 76.2))
+    sh.text((15.24, 82.55), "Chân để trống có dấu X. IO19 = MISO của SPI(2), IO0 = strapping.", 1.27)
+    sh.text((15.24, 85.09), "SD0-SD3/CMD/CLK nối flash trong module: KHÔNG dùng.", 1.27)
+    sh.text((15.24, 87.63), "+5V = chân 5V (USB, hoặc J3 qua D3). +3V3 = ổn áp DevKit.", 1.27)
 
     # ------------------------------------------------ Khối 2: LCD
     sh.frame(C2, R1, C3 - G, R2 - G, "2. LCD ST7735 1.8\" SPI (J1 header cái 1x8 ở mép board)")
     jx, jy = 175.26, 43.18
     sh.place("J1", jx, jy, ref_at=(jx + 1.27, jy - 11.43), val_at=(jx + 1.27, jy + 15.24))
-    for i, s in enumerate(["GND", "VDD (3V3)", "SCL / SCK", "SDA / MOSI", "RST", "DC", "DS = CS", "BLK (3V3)"]):
+    for i, s in enumerate(["GND", "VDD (3V3)", "SCL / SCK", "SDA / MOSI", "RST", "DC", "CS", "BLK (3V3)"]):
         sh.text((jx + 3.81, jy - 7.62 + i * G), s, 1.0)
     for ref, x in (("C1", 114.3), ("C2", 124.46)):
         sh.place(ref, x, 68.58, ref_at=(x + 4.445, 67.31), val_at=(x + 4.445, 69.85))
@@ -430,6 +439,7 @@ def build(sh: Sheet):
     sh.frame(C3, R1, C4, R2 - G, "3. PZEM-004T (TTL) và relay")
     px, py = 270.51, 30.48
     sh.place("J2", px, py, ref_at=(px + 1.27, py - 6.35), val_at=(px + 1.27, py + 8.89))
+    power_up(sh, "J2", 1, "+5V", 2.54, 2.54)
     for i, s in enumerate(["5V", "TX (của PZEM)", "RX (của PZEM)", "GND"]):
         sh.text((px + 3.81, py - 2.54 + i * G), s, 1.0)
     sh.place("R4", 212.09, 30.48, rot=90, ref_at=(212.09, 27.94), val_at=(212.09, 33.02))
@@ -442,11 +452,14 @@ def build(sh: Sheet):
     sh.text((195.58, 55.88), "KHÔNG có 220 V AC trên board: PZEM là module riêng.", 1.27)
 
     rx, ry = 270.51, 71.12
-    sh.place("J4", rx, ry, ref_at=(rx + 1.27, ry - 6.35), val_at=(rx + 1.27, ry + 6.35))
-    for i, s in enumerate(["5V", "IN", "GND"]):
+    sh.place("J4", rx, ry, ref_at=(rx + 1.27, ry - 6.35), val_at=(rx + 1.27, ry + 8.89))
+    power_up(sh, "J4", 1, "+5V", 2.54, 2.54)
+    power_up(sh, "J4", 2, "+3V3", 7.62, 7.62)
+    for i, s in enumerate(["JD-VCC (5V)", "VCC (3V3)", "IN", "GND"]):
         sh.text((rx + 3.81, ry - 2.54 + i * G), s, 1.0)
     sh.place("R7", 226.06, 71.12, ref_at=(226.06 + 3.81, 69.85), val_at=(226.06 + 3.81, 72.39))
-    sh.text((195.58, 90.17), "Relay kích mức thấp. R7 giữ IN ở mức cao (relay nhả) khi ESP32 boot.", 1.27)
+    sh.text((195.58, 87.63), "Relay kích mức thấp. R7 giữ IN ở mức cao (relay nhả) khi ESP32 boot.", 1.27)
+    sh.text((195.58, 90.17), "Rút jumper VCC-JD_VCC trên module: opto ăn 3V3, cuộn relay ăn 5V.", 1.27)
 
     # ------------------------------------------------ Khối 4: Nguồn
     sh.frame(C1, R2, C2 - G, R3, "4. Nguồn")
@@ -466,7 +479,8 @@ def build(sh: Sheet):
     sh.place(flags["GND"], 88.9, 127.0, ref_at=(88.9, 121.92), val_at=(88.9, 121.285))
     sh.wire(sh.P("J3", 2), (31.75, 116.84), (31.75, 121.92))
     sh.power((31.75, 121.92), "GND", (0, 1))
-    sh.text((15.24, 142.24), "J3: 5V ngoài (tùy chọn). D3 1N5819 chống cắm ngược và chặn", 1.27)
+    sh.text((15.24, 139.7), "J3: domino 5.08 mm, 5V từ HLK-PM01 (module AC/DC ngoài board).", 1.27)
+    sh.text((15.24, 142.24), "D3 1N5819 chống cắm ngược và chặn", 1.27)
     sh.text((15.24, 144.78), "dòng ngược giữa USB và 5V ngoài.", 1.27)
     sh.text((15.24, 147.32), "C3, C4: lọc nguồn 5V cho relay / buzzer / PZEM.", 1.27)
 
@@ -484,6 +498,7 @@ def build(sh: Sheet):
         ex = sh.P(ref, 2)[0] + 5.08
         sh.wire(sh.P(ref, 2), (ex, y), (ex, y + 2.54))
         sh.power((ex, y + 2.54), "GND", (0, 1))
+    sh.text((152.4, 124.46), "Omron B3F-4055 12x12 mm.", 1.27)
     sh.text((152.4, 127.0), "Dùng pull-up trong ESP32", 1.27)
     sh.text((152.4, 129.54), "(Pin.PULL_UP), nhấn = GND.", 1.27)
 

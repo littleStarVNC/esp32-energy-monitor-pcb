@@ -169,17 +169,17 @@ DESC = {
     "C_disc": "Tụ gốm đĩa 100 nF 50 V (104), bước chân 5 mm",
     "C2": "Tụ hóa 10 µF ≥16 V, Ø5 mm, bước chân 2 mm",
     "C4": "Tụ hóa 47 µF ≥16 V, Ø5 mm, bước chân 2 mm",
-    "D1": "LED 5 mm (màu tùy chọn); chân dài = A, chân ngắn/mặt vát = K",
+    "D1": "LED đỏ 5 mm; chân dài = A, chân ngắn/mặt vát = K",
     "D2": "Diode 1N4148, DO-35",
     "D3": "Diode Schottky 1N5819 1 A 40 V, DO-41",
     "Q1": "Transistor NPN S8050, TO-92 (thứ tự chân E-B-C — kiểm tra theo datasheet lô hàng)",
-    "BZ1": "Buzzer CHỦ ĐỘNG 5 V, Ø12 mm, bước chân 7.6 mm",
-    "SW": "Nút nhấn 6×6 mm THT 4 chân",
+    "BZ1": "Buzzer CHỦ ĐỘNG 5 V TMB12A05, Ø12×9 mm, bước chân 7.6 mm",
+    "SW": "Nút nhấn Omron B3F-4055 12×12 mm, cao 7.3 mm, THT 4 chân",
     "J1": "Header CÁI 1x8 2.54 mm (cắm LCD ST7735 1.8\")",
     "J2": "Header ĐỰC 1x4 2.54 mm (PZEM-004T: 5V/TX/RX/GND)",
-    "J3": "Header ĐỰC 1x2 2.54 mm (nguồn 5 V ngoài)",
-    "J4": "Header ĐỰC 1x3 2.54 mm (module relay: 5V/IN/GND)",
-    "U1": "Header CÁI 1x15 2.54 mm ×2 — đế cắm ESP32 DevKit 30 chân (2 hàng cách 25.4 mm)",
+    "J3": "Domino vặn vít 2P bước 5.08 mm (KF301-2P / DG301), nhận 5 V từ HLK-PM01",
+    "J4": "Header ĐỰC 1x4 2.54 mm (module relay: JD-VCC/VCC/IN/GND, rút jumper)",
+    "U1": "Header CÁI 1x19 2.54 mm ×2 — đế cắm ESP32 DevKit 38 chân (2 hàng cách 25.4 mm)",
 }
 
 
@@ -212,8 +212,15 @@ def write_bom():
     for (val, fp, d), refs in groups.items():
         qty = 2 * len(refs) if refs == ["U1"] else len(refs)
         rows.append([", ".join(refs), qty, val, d, fp.split(":")[-1]])
-    rows.append(["(module rời)", 1, "ESP32 DevKit 30 chân", "ESP32-WROOM-32 DevKit V1 30 chân, cắm lên đế U1", "-"])
-    rows.append(["(module rời)", 1, "LCD ST7735 1.8\"", "Màn TFT 1.8\" 128×160 SPI 8 chân, cắm vào J1", "-"])
+    rows.append(["(module rời)", 1, "ESP32 CP2102 USB-C", "ESP32-WROOM-32 DevKit 38 chân (DevKitC), cắm lên đế U1", "-"])
+    rows.append(["(module rời)", 1, "LCD ST7735S 1.8\"", "Màn TFT 1.8\" 128×160 SPI 8 chân, cắm vào J1", "-"])
+    # Module ngoài board (có 220 V AC) — chỉ để đủ danh sách mua, KHÔNG hàn lên board
+    for val, d in (("PZEM-004T V3.0 100A", "Module đo điện, nối J2 bằng dây Dupont (phía TTL)"),
+                   ("PZCT-02 100A/100mA", "Biến dòng (CT) đi kèm PZEM"),
+                   ("RY-RL5V101", "Module relay 1 kênh 5 V có opto, nối J4"),
+                   ("HLK-PM01", "Nguồn AC/DC 5 V 3 W, ngõ ra nối domino J3"),
+                   ("SOPOKA T32", "Ổ cắm tải 3 cửa")):
+        rows.append(["(ngoài board)", 1, val, d, "-"])
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["STT", "Ký hiệu", "Số lượng", "Giá trị", "Mô tả / quy cách mua", "Footprint"])

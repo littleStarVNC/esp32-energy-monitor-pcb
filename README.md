@@ -1,8 +1,8 @@
 # ESP32 Energy Monitor — PCB đế (rev A)
 
-Board đế 2 lớp, linh kiện xuyên lỗ, cho đồ án **IoT giám sát điện năng** chạy MicroPython trên ESP32. Board có đế cắm cho ESP32 DevKit 30 chân và màn LCD ST7735 1.8", cùng LED, buzzer, 2 nút bấm và các header nối module relay, PZEM-004T và nguồn 5 V ngoài.
+Board đế 2 lớp, linh kiện xuyên lỗ, cho đồ án **IoT giám sát điện năng** chạy MicroPython trên ESP32. Board có đế cắm cho ESP32 DevKit 38 chân (USB-C, CP2102) và màn LCD ST7735S 1.8", cùng LED, buzzer, 2 nút bấm, các header nối module relay và PZEM-004T, và domino nhận nguồn 5 V từ HLK-PM01.
 
-*A 2-layer THT carrier board (KiCad 10) for an ESP32 + MicroPython energy monitor: ESP32 DevKit socket, ST7735 LCD, LED, buzzer, two buttons, relay / PZEM-004T / 5 V headers. No mains voltage on the board.*
+*A 2-layer THT carrier board (KiCad 10) for an ESP32 + MicroPython energy monitor: 38-pin ESP32 DevKitC socket, ST7735S LCD, LED, buzzer, two buttons, relay / PZEM-004T headers and a 5 V screw terminal. No mains voltage on the board.*
 
 ![Ảnh 3D board](docs/pcb_3d_iso.png)
 
@@ -17,10 +17,10 @@ Board đế 2 lớp, linh kiện xuyên lỗ, cho đồ án **IoT giám sát đi
 | | |
 |---|---|
 | Kích thước | 90 × 70 mm, bo góc R3, 4 lỗ M3 (Ø3.2 mm) cách mép 4 mm |
-| Lớp | 2 lớp, phủ GND cả 2 mặt + ~95 via khâu |
+| Lớp | 2 lớp, phủ GND cả 2 mặt + ~97 via khâu |
 | Linh kiện | 100 % xuyên lỗ (THT), hàn tay được |
-| Đường mạch | tín hiệu 0.25 mm (bus LCD 0.3 mm), nguồn 0.5 mm, khe hở ≥ 0.2 mm, via 0.6/0.3 mm |
-| Anten WiFi | nhô ra ngoài mép trên, có vùng cấm đồng cả 2 lớp |
+| Đường mạch | tín hiệu 0.25 mm, nguồn 0.5 mm, khe hở ≥ 0.2 mm, via 0.6/0.3 mm |
+| Anten WiFi | nằm giữa 2 hàng chân ESP32, sát mép trên; vùng cấm đồng/dây/via cả 2 lớp |
 | Kiểm tra | ERC 0 lỗi; DRC **0 vi phạm, 0 chưa nối, 0 lệch sơ đồ** ([docs/drc_report.txt](docs/drc_report.txt)) |
 | Công cụ | KiCad 10.0.8, SKiDL 3.0, Freerouting 2.6.0 |
 
@@ -28,14 +28,14 @@ Board đế 2 lớp, linh kiện xuyên lỗ, cho đồ án **IoT giám sát đi
 
 | Ký hiệu | Chức năng | Ghi chú |
 |---|---|---|
-| U1 | Đế cắm ESP32 DevKit 30 chân | 2 header cái 1x15, hai hàng cách **25.4 mm**; anten hướng ra mép trên |
-| J1 | LCD ST7735 1.8" (header cái 1x8) | GND, VDD, SCL, SDA, RST, DC, CS, BLK; thân màn nhô ra ngoài mép phải |
+| U1 | Đế cắm ESP32 DevKit 38 chân (USB-C, CP2102) | 2 header cái 1x19, hai hàng cách **25.4 mm**; anten ở mép trên, cổng USB-C ở dưới |
+| J1 | LCD ST7735S 1.8" (header cái 1x8) | từ trên xuống BLK, CS, DC, RST, SDA, SCL, VDD, GND; màn **ngửa lên**, thân nhô ra ngoài mép phải |
 | J2 | Cổng PZEM-004T (1x4) | 5V, TX, RX, GND, ghi theo tên chân **của PZEM** (TX→TX, RX→RX); cầu chia áp 1k/2k hạ TX 5 V của PZEM xuống 3.3 V |
-| J3 | Nguồn 5 V ngoài (1x2) | qua diode Schottky 1N5819 vào VIN: chống cắm ngược cực và chống dòng chảy ngược về nguồn ngoài; dùng khi USB không đủ dòng cho relay + PZEM |
-| J4 | Module relay (1x3) | 5V, IN, GND; relay kích mức thấp, R 10k kéo lên 3V3 để relay không đóng nhầm khi khởi động |
-| SW1 / SW2 | Nút ON / OFF | bật/tắt relay tại chỗ |
-| D1 | LED trạng thái | |
-| BZ1 | Buzzer chủ động 5 V | kích qua transistor NPN S8050 + diode 1N4148 |
+| J3 | Nguồn 5 V (domino vặn vít 5.08 mm) | nhận 5 V từ **HLK-PM01**; qua diode Schottky 1N5819 vào chân 5V của ESP32: chống cắm ngược cực và chống dòng chảy ngược về nguồn ngoài |
+| J4 | Module relay RY-RL5V101 (1x4) | JD-VCC (5V), VCC (3V3), IN, GND; **rút jumper** VCC–JD_VCC trên module. Relay kích mức thấp, R 10k kéo lên 3V3 để relay không đóng nhầm khi khởi động |
+| SW1 / SW2 | Nút ON / OFF (Omron B3F-4055, 12 × 12 mm) | bật/tắt relay tại chỗ; nằm ngay dưới màn hình |
+| D1 | LED trạng thái (đỏ 5 mm) | cạnh nút bấm |
+| BZ1 | Buzzer chủ động 5 V (TMB12A05) | kích qua transistor NPN S8050 + diode 1N4148 |
 
 ### Bảng chân GPIO
 
@@ -52,7 +52,7 @@ Lấy từ `config.py` của firmware, nên firmware chạy được ngay, khôn
 | Buzzer | 25 | PWM → R 1k → S8050 |
 | PZEM RX2 / TX2 | 16 / 17 | UART2, 9600 8N1 |
 
-Bảng đầy đủ 30 chân: [docs/esp32_pin_map.md](docs/esp32_pin_map.md).
+Bảng đầy đủ 38 chân: [docs/esp32_pin_map.md](docs/esp32_pin_map.md).
 
 ## Hình ảnh và tài liệu
 
@@ -68,11 +68,12 @@ Bảng đầy đủ 30 chân: [docs/esp32_pin_map.md](docs/esp32_pin_map.md).
 
 ## Trước khi đặt mạch
 
-Ba kích thước dưới đây chưa đo được trên linh kiện thật. In [docs/print_1to1_top.pdf](docs/print_1to1_top.pdf) ở **tỉ lệ 100 %** (tắt "Fit to page"), dùng thước kiểm tra viền board đúng **90 mm**, rồi đặt linh kiện thật lên giấy để so:
+Vài kích thước dưới đây là ước lượng hoặc mới đo một lần. In [docs/print_1to1_top.pdf](docs/print_1to1_top.pdf) ở **tỉ lệ 100 %** (tắt "Fit to page"), dùng thước kiểm tra viền board đúng **90 mm**, rồi đặt linh kiện thật lên giấy để so:
 
-1. **ESP32 DevKit:** hai hàng chân có cách nhau đúng 25.4 mm không; anten có nằm ngoài mép trên không; cổng USB có bị linh kiện nào chắn không.
-2. **Màn LCD:** thân màn (vẽ ước lượng 58 × 34.5 mm) có đè lên lỗ vít M3 bên phải không.
-3. **Buzzer:** khoảng cách 2 chân có đúng 7.6 mm không.
+1. **ESP32 DevKit 38 chân:** hai hàng chân phải trùng với 2 hàng lỗ (cách nhau **25.4 mm**). Ảnh quảng cáo của module gợi ý 22.86 mm, nên đây là chỗ quan trọng nhất cần ướm. Cổng USB-C không bị linh kiện nào chắn.
+2. **Màn LCD:** thân màn (vẽ ước lượng 58 × 34.5 mm) không đè lên lỗ vít M3 bên phải.
+3. **Nút B3F-4055 và domino:** chân khớp lỗ.
+4. **Buzzer TMB12A05:** khoảng cách 2 chân đúng 7.6 mm.
 
 ## Đặt mạch ở JLCPCB
 
@@ -94,12 +95,14 @@ BOM đầy đủ (mở được bằng Excel): [fab/esp32_energy_monitor_bom.csv
 | 2 | Tụ hóa Ø5 mm: 10 µF ×1, 47 µF ×1 (≥ 16 V) |
 | 1 + 1 | Diode 1N4148, diode Schottky 1N5819 |
 | 1 | Transistor NPN S8050 (TO-92) |
-| 1 | LED 5 mm |
-| 1 | Buzzer chủ động 5 V, Ø12 mm |
-| 2 | Nút nhấn 6 × 6 mm 4 chân |
-| 2 + 1 | Header cái 1x15 (đế ESP32), header cái 1x8 (LCD) |
-| 1 + 1 + 1 | Header đực 1x4, 1x3, 1x2 |
-| — | Module rời: ESP32 DevKit V1 30 chân, LCD ST7735 1.8" SPI 8 chân |
+| 1 | LED đỏ 5 mm |
+| 1 | Buzzer chủ động 5 V TMB12A05 (Ø12 mm) |
+| 2 | Nút nhấn Omron B3F-4055 (12 × 12 mm, 4 chân) |
+| 2 + 1 | Header cái 1x19 (đế ESP32), header cái 1x8 (LCD) |
+| 2 | Header đực 1x4 (J2 PZEM, J4 relay) |
+| 1 | Domino vặn vít 2P bước 5.08 mm (KF301-2P / DG301) |
+| — | Module cắm lên board: ESP32 DevKit 38 chân (USB-C, CP2102), LCD ST7735S 1.8" SPI 8 chân |
+| — | Module ngoài board (có 220 V): PZEM-004T V3.0 100 A + CT PZCT-02, relay RY-RL5V101, nguồn HLK-PM01, ổ cắm SOPOKA T32 |
 
 ## Hàn và cấp điện lần đầu
 
@@ -111,17 +114,19 @@ BOM đầy đủ (mở được bằng Excel): [fab/esp32_energy_monitor_bom.csv
    - **S8050:** thứ tự chân E-B-C theo footprint; xem lại datasheet của lô hàng mình mua.
 3. **Chưa cắm ESP32 và LCD.** Đo bằng đồng hồ:
    - giữa +5V và GND, giữa 3V3 và GND: không được chập;
-   - cấp 5 V vào J3: chân VIN của đế U1 phải có khoảng 4.5–4.9 V (5 V trừ sụt áp của diode Schottky).
+   - cấp 5 V vào J3: chân 5V của đế U1 (dưới cùng bên trái) phải có khoảng 4.5–4.9 V (5 V trừ sụt áp của diode Schottky).
 4. Cắm ESP32 và LCD, nạp firmware, rồi thử lần lượt LED, buzzer, 2 nút, relay và PZEM.
 
-Lưu ý về module relay: một số module relay 5 V kích mức thấp không ngắt hẳn khi chân IN nhận mức cao 3.3 V. Hãy thử với module của bạn trước khi đấu tải.
+Lưu ý về module relay: **rút jumper VCC–JD_VCC** rồi nối đúng tên chân: JD-VCC (5 V, cấp cuộn relay), VCC (3.3 V, cấp optocoupler), IN, GND. Nếu để jumper và cấp 5 V vào VCC, mức cao 3.3 V của ESP32 có thể không tắt hẳn optocoupler, nên relay có thể không nhả. Thử với module của bạn trước khi đấu tải.
+
+Lưu ý về màn LCD: firmware vẽ màn ngang 160×128. Nếu hình bị lộn ngược 180°, đổi giá trị MADCTL (lệnh `0x36`) trong `display.py` của firmware; board không cần sửa.
 
 ## Cấu trúc repo
 
 ```
 hardware/                 project KiCad (.kicad_pro / .kicad_sch / .kicad_pcb)
   scripts/                script pcbnew: dựng board, đi dây, DRC, xuất file sản xuất
-lib/                      symbol + footprint ESP32 DevKit 30 chân (make_lib.py sinh ra)
+lib/                      symbol + footprint ESP32 DevKit 38 chân (make_lib.py sinh ra)
 skidl/                    netlist SKiDL (nguồn kết nối) và script sinh/kiểm sơ đồ
 fab/                      Gerber zip + BOM: thứ cần để đặt mạch
 docs/                     ghi chú thiết kế, PDF, ảnh, báo cáo ERC/DRC, bảng chân

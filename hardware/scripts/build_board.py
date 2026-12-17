@@ -36,43 +36,50 @@ REV = "A"
 
 # ---------------------------------------------------------------- bố cục
 # ref: (x, y, góc). Gốc footprint: ESP32 = tâm vùng chân; header = chân 1;
-# R/D/C/LED/buzzer/TO-92 = pad 1; nút 6 mm = pad 1 góc trên-trái.
-PIN1_Y = 2.54                        # tâm chân 1 (EN) của ESP32 cách mép trên 2.54 mm
+# R/D/C/LED/buzzer/TO-92 = pad 1; nút B3F = pad 1 góc trên-trái; domino = pad 1.
+PIN1_Y = 2.54                        # tâm chân 1 (3V3) / 38 (GND) của ESP32 cách mép trên 2.54 mm
+U1_X = 45.0
+U1_Y = PIN1_Y + 9 * 2.54             # tâm vùng chân (19 chân mỗi hàng)
+J1_Y1 = 33.78                        # chân 1 (GND) của J1; J1 xoay 180° nên chân 8 (BLK) ở trên
 PLACE = {
-    # ESP32 giữa board, anten chìa ra khỏi mép trên
-    "U1": (45.0, PIN1_Y + 7 * 2.54, 0),
-    # LCD: J1 dọc mép phải, chân 1 (GND) ở trên -> màn nằm ngang chìa ra bên phải
-    "J1": (88.0, 21.59, 0),
-    "C2": (74.0, 9.0, 0),            # 10u, góc trên-phải, ngoài dải bus LCD chạy chéo
-    "C1": (76.0, 14.0, 0),           # 100n
-    "R6": (62.0, 30.0, 0),           # kéo lên LCD_CS
-    "R4": (62.0, 35.0, 0),           # chia áp PZEM-TX
-    "R5": (62.0, 40.0, 0),
-    # PZEM: J2 mép phải, dưới vùng LCD
-    "J2": (88.0, 51.0, 0),
-    # Relay: J4 mép trái
-    "J4": (2.0, 20.0, 0),
-    "R7": (8.0, 28.0, 0),
-    # Nguồn 5 V ngoài: J3 mép trái
-    "J3": (2.0, 40.0, 0),
-    "D3": (20.0, 40.0, 180),         # A (pad 2) phía J3, K (pad 1) phía +5V
-    "C3": (26.0, 40.0, 90),
-    "C4": (24.5, 46.0, 0),
-    # Nút ở mép dưới bên trái
-    "SW1": (8.0, 54.0, 0),
-    "SW2": (20.0, 54.0, 0),
-    # Buzzer + LED ở dưới bên phải, cạnh nhau
-    "BZ1": (63.2, 57.0, 0),
-    "D2": (62.2, 47.5, 0),
-    "Q1": (76.0, 50.0, 0),
-    "R2": (75.5, 54.0, 270),
-    "R3": (78.5, 54.0, 270),
-    "R1": (54.5, 47.0, 270),
-    "D1": (55.5, 63.5, 0),
+    # ESP32 DevKit 38 chân giữa board; anten (giữa 2 hàng, sát mép trên) có vùng cấm đồng
+    "U1": (U1_X, U1_Y, 0),
+    # LCD: J1 dọc mép phải, BLK trên / GND dưới -> màn ngửa lên, thân chìa ra bên phải
+    "J1": (88.0, J1_Y1, 180),
+    "C2": (80.0, 11.0, 0),           # 10u + 100n cho 3V3 của LCD, góc trên-phải
+    "C1": (72.0, 11.0, 0),
+    "R6": (61.5, 33.0, 0),           # kéo lên LCD_CS
+    "R4": (63.0, 37.0, 0),           # chia áp PZEM-TX
+    "R5": (63.0, 40.2, 0),
+    # PZEM: J2 mép phải, dưới thân màn LCD
+    "J2": (88.0, 45.5, 0),
+    # LED + 2 nút ở góc dưới-phải, ngay dưới màn hình
+    "R1": (61.0, 44.5, 0),
+    "D1": (74.0, 49.5, 0),
+    "SW1": (51.5, 60.2, 0),
+    "SW2": (67.2, 60.2, 0),
+    # Relay: J4 1x4 mép trái (JD-VCC, VCC, IN, GND)
+    "J4": (2.0, 12.0, 0),
+    "R7": (12.0, 25.0, 0),
+    # Nguồn 5 V ngoài: domino J3 mép trái, lỗ cắm dây quay ra ngoài
+    "J3": (5.6, 30.0, 270),
+    "D3": (26.66, 30.0, 180),        # K (pad 1) phía +5V, A (pad 2) phía J3
+    "C4": (21.0, 36.5, 0),
+    "C3": (28.0, 50.0, 90),          # 100n sát chân 5V của ESP32
+    # Buzzer + driver ở góc dưới-trái, gần IO25
+    "BZ1": (9.0, 50.0, 0),
+    "Q1": (22.0, 52.0, 0),
+    "R2": (10.0, 58.8, 0),
+    "R3": (10.0, 63.6, 0),
+    "D2": (24.0, 57.5, 0),
 }
-# Vị trí chữ refdes cần chỉnh tay (tránh đè silkscreen khác)
-REF_POS = {"J4": (2.0, 17.2), "J3": (2.0, 37.2),
-           "R2": (75.5, 66.4, 0), "R3": (78.5, 66.4, 0)}   # (x, y[, góc chữ])
+# Vị trí chữ refdes cần chỉnh tay (tránh đè silkscreen khác): (x, y[, góc chữ])
+REF_POS = {"U1": (27.5, 2.6), "J4": (2.0, 9.6), "J3": (2.0, 25.6),
+           "J1": (86.0, 36.4), "J2": (88.0, 43.2),
+           # refdes của các điện trở xếp chồng đặt bên phải thân, nút đặt cạnh nhãn ON/OFF
+           "R6": (74.4, 33.0), "R4": (75.9, 37.0), "R5": (75.9, 40.2), "R1": (74.0, 44.5),
+           "SW1": (59.9, 54.4), "SW2": (75.6, 54.4),
+           "D3": (21.6, 27.6), "R2": (6.6, 58.8), "D1": (80.0, 49.5)}
 HOLES = [(4.0, 4.0), (W - 4.0, 4.0), (4.0, H - 4.0), (W - 4.0, H - 4.0)]
 
 
@@ -244,11 +251,9 @@ def main():
 
     outline(board)
 
-    # Anten: phần anten của DevKit nằm NGOÀI mép trên. Dải sát mép (tới 1.35 mm trên
-    # tâm chân 1) cấm đồng cả 2 lớp; phủ GND lùi thêm tới giữa chân 1 và chân 2.
-    mx1, mx2 = 45.0 - 16.0, 45.0 + 16.0
-    rule_area(board, mx1, 0.0, mx2, PIN1_Y - 1.35, "ANTENNA_KEEPOUT")
-    rule_area(board, mx1, 0.0, mx2, PIN1_Y + 1.27, "ANTENNA_NO_POUR", tracks=False, vias=False)
+    # Anten: với DevKit 38 chân, anten WROOM nằm GIỮA 2 hàng chân, từ mép module xuống
+    # ~5.5 mm dưới tâm chân 1 -> cấm đồng/dây/via cả 2 lớp giữa 2 hàng, từ mép board tới đó.
+    rule_area(board, U1_X - 11.0, 0.0, U1_X + 11.0, PIN1_Y + 5.5, "ANTENNA_KEEPOUT")
 
     # Dải cấm đi dây/via sát mép board: Freerouting không biết luật "đồng cách mép 0.5 mm"
     # của KiCad, nên khai báo thành vùng cấm (vẫn cho phủ GND; vùng phủ tự lùi 0.5 mm).
@@ -263,33 +268,32 @@ def main():
 
 
 def silkscreen(board):
-    # J1 LCD: nhãn chân bên trái header (thứ tự in trên module LCD)
-    for i, s in enumerate(["GND", "VDD", "SCL", "SDA", "RST", "DC", "CS", "BLK"]):
-        text(board, s, 86.0, 21.59 + i * 2.54, 0.9, just="right")
-    text(board, "LCD", 86.0, 18.6, 1.0, just="right")
+    # J1 LCD: nhãn chân bên trái header, từ trên xuống (BLK ... GND)
+    names = ["GND", "VDD", "SCL", "SDA", "RST", "DC", "CS", "BLK"]
+    for i, s in enumerate(names):
+        text(board, s, 86.0, J1_Y1 - i * 2.54, 0.9, just="right")
+    text(board, "LCD", 86.0, 14.0, 1.0, just="right")
     # J2 PZEM (ghi theo tên chân của PZEM)
     for i, s in enumerate(["5V", "TX", "RX", "GND"]):
-        text(board, s, 86.0, 51.0 + i * 2.54, 0.9, just="right")
-    text(board, "PZEM", 86.0, 48.0, 1.0, just="right")
-    # J4 relay
-    for i, s in enumerate(["5V", "IN", "GND"]):
-        text(board, s, 4.0, 20.0 + i * 2.54, 0.9, just="left")
-    text(board, "RELAY", 4.0, 17.2, 1.0, just="left")
-    # J3 nguồn
-    for i, s in enumerate(["+5V", "GND"]):
-        text(board, s, 4.0, 40.0 + i * 2.54, 0.9, just="left")
-    text(board, "5V IN", 4.0, 37.2, 1.0, just="left")
+        text(board, s, 86.0, 45.5 + i * 2.54, 0.9, just="right")
+    text(board, "PZEM", 86.0, 43.2, 1.0, just="right")
+    # J4 relay: tên chân của module relay; rút jumper VCC-JD_VCC
+    for i, s in enumerate(["JD-VCC", "VCC", "IN", "GND"]):
+        text(board, s, 4.3, 12.0 + i * 2.54, 0.9, just="left")
+    text(board, "RELAY", 4.3, 9.6, 1.0, just="left")
+    text(board, "rut jumper JD-VCC", 1.0, 22.6, 0.8, just="left")
+    # J3 nguồn (domino)
+    text(board, "5V IN", 4.0, 25.6, 1.0, just="left")
+    text(board, "+5V", 11.5, 30.0, 0.9, just="left")
+    text(board, "GND", 11.5, 35.08, 0.9, just="left")
     # Nút
-    text(board, "ON", 11.25, 61.2, 1.0)
-    text(board, "OFF", 23.25, 61.2, 1.0)
+    text(board, "ON", 54.8, 54.4, 1.0)
+    text(board, "OFF", 70.0, 54.4, 1.0)
     # Tên dự án
-    text(board, "ESP32 Energy Monitor", 40.0, 64.6, 1.2)
-    text(board, f"rev {REV}  {datetime.date.today().isoformat()}", 40.0, 66.8, 1.0)
-    # Đánh dấu vùng anten (ngoài board) và LCD (ngoài board) trên lớp User để in 1:1
-    for a, b in (((30.85, -8.46), (59.15, -8.46)), ((30.85, -8.46), (30.85, 0)), ((59.15, -8.46), (59.15, 0))):
-        seg(board, a, b, layer=P.Dwgs_User, w=0.15)
-    text(board, "ESP32 antenna (uoc luong)", 45.0, -4.5, 1.0, layer=P.Dwgs_User)
-    lx1, lx2, ly = 85.5, 85.5 + 58.0, 21.59 + 3.5 * 2.54
+    text(board, "ESP32 Energy Monitor", 38.5, 63.4, 1.2)
+    text(board, f"rev {REV}  {datetime.date.today().isoformat()}", 38.5, 65.8, 1.0)
+    # Đường bao thân màn LCD (ngoài board, ước lượng) trên lớp User để in 1:1
+    lx1, lx2, ly = 85.5, 85.5 + 58.0, J1_Y1 - 3.5 * 2.54
     for a, b in (((lx1, ly - 17.25), (lx2, ly - 17.25)), ((lx2, ly - 17.25), (lx2, ly + 17.25)),
                  ((lx2, ly + 17.25), (lx1, ly + 17.25)), ((lx1, ly + 17.25), (lx1, ly - 17.25))):
         seg(board, a, b, layer=P.Dwgs_User, w=0.15)

@@ -1,5 +1,5 @@
 ** Drc report for esp32_energy_monitor.kicad_pcb **
-** Created on 2026-12-17T17:32:58 **
+** Created on 2026-12-17T20:14:40 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 0 DRC violations **

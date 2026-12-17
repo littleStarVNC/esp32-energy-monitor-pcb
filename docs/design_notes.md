@@ -198,3 +198,86 @@ Mọi script chạy bằng Python của KiCad (`...\KiCad\10.0\bin\python.exe`),
   - PTH: 100 via 0.3 mm + 88 lỗ chân linh kiện (0.75–1.1 mm);
   - NPTH: 4 lỗ M3 3.2 mm.
 - DRC sau khi ghi khung tên: vẫn 0 / 0 / 0.
+
+## Sửa theo "Danh sách linh kiện.docx" (2026-12-17, trước khi đặt mạch)
+
+Người dùng gửi file `Danh sách linh kiện.docx` (thư mục gốc đồ án), có mã và ảnh từng linh kiện thật. So file này với board, có các thay đổi sau. Board chưa từng được sản xuất nên vẫn gọi là rev A.
+
+### ESP32: DevKit 38 chân (USB-C, CP2102), không phải 30 chân
+- **Nguồn:** ảnh "ESP32 CP2102" trong file doc, sơ đồ chân giống ESP32-DevKitC V4. Người dùng xác nhận đang có loại 38 chân.
+- **Thứ tự chân** (anten ở trên, nhìn mặt linh kiện), đánh số theo ảnh của người bán:
+  - Trái, chân 1→19: 3V3, EN, VP(36), VN(39), 34, 35, 32, 33, 25, 26, 27, 14, 12, GND, 13, SD2(9), SD3(10), CMD(11), 5V.
+  - Phải, chân 38→20: GND, 23, 22, TX0(1), RX0(3), 21, GND, 19, 18, 5, 17(TX2), 16(RX2), 4, 0, 2, 15, SD1(8), SD0(7), CLK(6).
+- **Hai hàng cách nhau 25.4 mm:** người dùng **đo trên module thật**.
+  - Ảnh trong file doc, nếu tính theo bước chân 2.54 mm, cho ra khoảng 22.8 mm. Ảnh quảng cáo có thể bị co ngang, nên lấy số đo thật.
+  - Vẫn kiểm lại bằng bản in 1:1 trước khi đặt mạch.
+- **Firmware không phải sửa:** mọi GPIO đang dùng đều có trên bản 38 chân.
+- **Chân để trống:**
+  - IO0 là chân strapping, nối nút BOOT trên DevKit.
+  - SD0–SD3, CMD, CLK nối flash bên trong module, tuyệt đối không dùng.
+  - IO19 (MISO) để trống như trước.
+- **Anten:** khác bản 30 chân, anten của WROOM-32 nằm **giữa 2 hàng chân**, từ mép module xuống khoảng chân 3 (ước lượng 6.5 mm từ mép module).
+  - Không thể đẩy anten ra ngoài mép board, vì nó nằm trong khoảng 2 hàng chân.
+  - Cách xử lý: vùng cấm đồng, dây, via cả 2 lớp giữa 2 hàng, từ mép board tới 5.5 mm dưới tâm chân 1.
+  - Module cắm trên đế cái cao 8.5 mm, nên anten còn cách board xa thêm.
+- **Kích thước thân module là ƯỚC LƯỢNG** theo ESP32-DevKitC V4 (≈ 28 × 54 mm, USB-C nhô thêm ~1.5 mm). Chỉ dùng cho lớp Fab/Courtyard và để chừa chỗ.
+
+### Nút ON/OFF: Omron B3F-4055 (12 × 12 mm, cao 7.3 mm)
+- Footprint chính hãng của KiCad: `Button_Switch_THT:SW_SPST_Omron_B3F-40xx`.
+  - Chân cách nhau 12.5 × 5 mm, kèm 2 lỗ định vị không mạ.
+  - Lý do: chân của nút 12 mm không cắm được vào footprint nút 6 mm cũ.
+
+### LCD ST7735S: đảo chiều J1 (BLK ở trên, GND ở dưới)
+- Ảnh module thật: khi chữ đọc xuôi, hàng chân nằm ở **cạnh trên** (GND … BLK, trái qua phải). Câu trả lời "cạnh dưới" ở Giai đoạn 4 là nhầm.
+- Màn vẫn nằm phẳng, mặt hiển thị ngửa lên, thân nhô ra ngoài mép phải, cạnh có chân quay vào ESP32. Muốn vậy thì phải xoay J1 180°.
+  - Nếu giữ GND ở trên, màn phải úp xuống hoặc nằm đè lên board.
+- Firmware vẽ màn ngang 160×128 (`display.py`), khớp với màn nằm ngang. Hình hiện xuôi hay lộn 180° chỉ biết khi chạy thử. Nếu ngược thì sửa giá trị MADCTL (0x36) trong firmware, không phải sửa board.
+
+### Relay RY-RL5V101 (có optocoupler, jumper VCC–JD_VCC): J4 thành 1x4
+- Thứ tự chân J4: **JD-VCC (+5V), VCC (+3V3), IN, GND**.
+  - Khi dùng: **rút jumper** trên module.
+  - Phía optocoupler ăn 3.3 V nên mức cao 3.3 V của ESP32 tắt hẳn LED opto, relay nhả chắc chắn.
+  - Cuộn relay vẫn ăn 5 V qua JD-VCC.
+- Lý do: nếu VCC = 5 V thì mức 3.3 V vẫn để LED opto dẫn yếu, relay có thể không nhả. Đây là lỗi hay gặp khi ghép ESP32 với module relay 5 V.
+- R7 10k vẫn kéo IN lên 3V3, giữ relay nhả khi ESP32 đang boot.
+
+### Nguồn 5 V ngoài (HLK-PM01 5 V 3 W): J3 thành domino vặn vít 5.08 mm
+- Footprint `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal`. Tương thích domino KF301-2P / DG301 bước 5.08 mm.
+  - Lý do: đây là đường nguồn chính; dây Dupont dễ lỏng làm ESP32 reset.
+- Ngân sách dòng: HLK-PM01 cho tối đa 600 mA. Tổng đỉnh ước tính ~450 mA, gồm:
+  - ESP32 lúc phát WiFi ~250 mA;
+  - cuộn relay ~70 mA;
+  - đèn nền LCD ~40 mA;
+  - buzzer ~30 mA;
+  - PZEM phía TTL vài mA.
+
+### Không đổi
+- **Buzzer TMB12A05:** chủ động 5 V, 12 × 9 mm, bước chân 7.6 mm, khớp footprint cũ.
+- **LED:** đỏ 5 mm.
+- **Các module nằm ngoài board:** PZEM-004T V3.0 100 A + CT PZCT-02, HLK-PM01, ổ cắm SOPOKA T32. Không có 220 V trên board.
+
+### Bố trí mới
+- **Mép trái:** J4 relay (trên), J3 domino nguồn (giữa, lỗ cắm dây quay ra ngoài), buzzer + driver (dưới). Buzzer nằm gần IO25.
+- **Mép phải:** J1 LCD (trên), J2 PZEM (dưới vùng thân màn, để dây Dupont không chạm màn).
+- **Góc dưới-phải:** 2 nút ON/OFF và LED trạng thái, ngay dưới màn hình (người dùng chọn: nhìn màn và bấm nút cùng một chỗ).
+- **Dưới đầu USB-C** của ESP32: chỉ đặt linh kiện thấp, để cắm cáp nạp code.
+
+### Đi dây và kết quả (bố trí mới)
+- **Bus LCD do Freerouting đi hết**, bỏ 5 dây đi tay của bản 30 chân, vì vị trí chân đã khác. Thứ tự chân hai đầu vẫn bắt chéo:
+  - ở U1 (trên→dưới): MOSI, RST, DC, SCK, CS;
+  - ở J1: CS, DC, RST, MOSI, SCK.
+  - Lần này còn nhiều chỗ trống giữa U1 và J1, nên Freerouting nối đủ với vài via.
+- **Lỗi của pcbnew 10 cần né:** sau `board.Remove()` (lúc dọn dây trùng), `ZONE.Outline()` trả về `SwigPyObject` trần, gọi `NewOutline()` bị lỗi. Vì vậy `route_board.py` tạo vùng GND **trước** bước dọn dây.
+- **Kết quả lần chạy cuối:**
+  - 163 đoạn dây, 102 via (97 via khâu GND);
+  - nguồn 0.5 mm, tín hiệu 0.25 mm;
+  - phủ GND: F.Cu ~5006 mm², B.Cu ~5101 mm².
+- **DRC:** 0 vi phạm, 0 chưa nối, 0 lệch sơ đồ. ERC 0 vi phạm. Netlist sơ đồ = netlist SKiDL (20 net, 23 linh kiện).
+- **Lỗ khoan:**
+  - PTH: 102 via 0.3 mm, 3 × 0.75, 24 × 0.8, 2 × 0.9, 56 × 1.0, 2 × 1.1, 8 × 1.2 (nút B3F), 2 × 1.3 (domino);
+  - NPTH: 4 lỗ M3 3.2 mm, 4 lỗ định vị nút 1.8 mm.
+
+### Còn ƯỚC LƯỢNG, cần in 1:1 và ướm trước khi đặt
+- Hai hàng chân ESP32 cách 25.4 mm (người dùng đã đo; ảnh quảng cáo gợi ý 22.86 mm), vị trí cổng USB-C, bề rộng module.
+- Thân màn LCD (~58 × 34.5 mm).
+- Đầu ra domino: lỗ cắm dây phải quay ra mép trái (đã kiểm trên ảnh render 3D của KiCad).
