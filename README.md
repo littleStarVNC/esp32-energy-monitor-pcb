@@ -84,6 +84,34 @@ Vài kích thước dưới đây là ước lượng hoặc mới đo một l�
 
 Gerber xuất theo hướng dẫn KiCad của JLCPCB: đuôi Protel, file khoan Excellon tách PTH/NPTH. Script xuất cũng tự kiểm: đủ lớp, kích thước viền, đồng nằm trong viền, số lỗ khoan khớp với board.
 
+## Bản 1 lớp: tự làm mạch tại nhà
+
+Nếu không đặt xưởng mà muốn tự ăn mòn (ủi nhiệt hoặc phơi sáng) trên phíp đồng **1 mặt**, dùng bản trong [hardware_1layer/](hardware_1layer/) và [fab_1layer/](fab_1layer/). Bản này cùng sơ đồ, cùng vị trí linh kiện, lỗ vít và nút như bản 2 lớp, nên vẫn lắp vừa hộp in 3D.
+
+| Mặt dưới (đồng, đã lật gương) | Mặt trên (dây nối W1…W13) |
+|---|---|
+| ![Mặt dưới 1 lớp](docs/1layer/pcb_1layer_bottom_2d.svg) | ![Mặt trên 1 lớp](docs/1layer/pcb_1layer_top_2d.svg) |
+
+- **Đồng chỉ ở mặt dưới:** tín hiệu 0.4 mm, nguồn 0.8 mm, khe ≥ 0.3 mm, pad to hơn (viền ~0.6 mm) cho dễ khoan và hàn.
+- **13 dây nối ở mặt linh kiện:** mỗi dây có 2 lỗ Ø0.8 riêng, có 2 dây đi qua 3 lỗ. Danh sách có tọa độ và chiều dài: [fab_1layer/esp32_energy_monitor_1layer_day_noi.csv](fab_1layer/esp32_energy_monitor_1layer_day_noi.csv).
+- **DRC:** 0 vi phạm, 0 chưa nối, 0 lệch sơ đồ.
+
+**Các bước:**
+1. In [fab_1layer/esp32_energy_monitor_1layer_dong_mat_duoi_1to1.pdf](fab_1layer/esp32_energy_monitor_1layer_dong_mat_duoi_1to1.pdf) ở **tỉ lệ 100 %** (tắt "Fit to page") bằng máy in laser, lên giấy bóng / giấy decal.
+   - Đo viền board đúng **90 × 70 mm**.
+   - **Không lật gương khi in:** úp mặt mực xuống mặt đồng thì hình tự đúng chiều.
+2. Ủi (hoặc phơi sáng), ăn mòn, rửa mực.
+3. Khoan theo chấm tâm:
+   - mũi **0.8 mm**: chân điện trở, diode, Q1, tụ và lỗ dây nối;
+   - mũi **1.0 mm**: header ESP32, LCD, relay, PZEM; vài lỗ 0.9–1.3 mm cho LED, domino, nút;
+   - mũi **3.2 mm**: 4 lỗ vít;
+   - mũi **1.8 mm**: chốt nhựa nút B3F.
+   - Bảng đủ các cỡ lỗ: xem mục bản 1 lớp trong [docs/design_notes.md](docs/design_notes.md).
+4. Hàn **dây nối trước** (dây đồng bọc nhựa, ví dụ dây mạng tách sợi), theo [hướng dẫn mặt trên](fab_1layer/esp32_energy_monitor_1layer_huong_dan_mat_tren.pdf) và file CSV. Sau đó mới hàn linh kiện. Dây W11 (+3V3) chạy dưới module ESP32, nên đi sát mặt board.
+5. Kiểm thông mạch từng dây nối bằng đồng hồ trước khi cắm ESP32.
+
+Lỗ dây nối không mạ đồng, nên hàn ở mặt dưới (mặt đồng) như chân linh kiện. Muốn nhờ xưởng làm mạch 1 mặt thì dùng [fab_1layer/esp32_energy_monitor_1layer_gerber_1lop.zip](fab_1layer/esp32_energy_monitor_1layer_gerber_1lop.zip). Có xưởng thì nên đặt luôn bản 2 lớp (giá như nhau, không phải hàn dây nối).
+
 ## Linh kiện
 
 BOM đầy đủ (mở được bằng Excel): [fab/esp32_energy_monitor_bom.csv](fab/esp32_energy_monitor_bom.csv).
@@ -160,10 +188,12 @@ Hộp chỉ chứa board, kích thước ngoài 153 × 79 × 33 mm, in FDM. Các
 ```
 hardware/                 project KiCad (.kicad_pro / .kicad_sch / .kicad_pcb)
   scripts/                script pcbnew: dựng board, đi dây, DRC, xuất file sản xuất
+hardware_1layer/          bản 1 lớp tự làm mạch (sinh từ cùng script, cờ --1layer)
 lib/                      symbol + footprint ESP32 DevKit 38 chân (make_lib.py sinh ra)
 enclosure/                hộp in 3D: enclosure.py (FreeCAD) → STL/STEP/FCStd + enclosure_check.txt
 skidl/                    netlist SKiDL (nguồn kết nối) và script sinh/kiểm sơ đồ
 fab/                      Gerber zip + BOM: thứ cần để đặt mạch
+fab_1layer/               bản 1 lớp: PDF in ủi nhiệt 1:1, hướng dẫn mặt trên, danh sách dây nối
 docs/                     ghi chú thiết kế, PDF, ảnh, báo cáo ERC/DRC, bảng chân
 tools/kicad_config/       bảng thư viện cho kicad-cli (không dùng cấu hình cá nhân)
 ```
@@ -191,5 +221,7 @@ Toàn bộ sơ đồ và layout sinh ra từ script, nên có thể dựng lại
 | 6. Đi dây + phủ đồng | `hardware/scripts/route_board.py` | Python của KiCad |
 | 7. DRC | `hardware/scripts/check_board.py` | Python của KiCad |
 | 8. File sản xuất | `hardware/scripts/make_fab.py` | Python của KiCad |
+
+**Bản 1 lớp:** chạy bước 5–7 với cờ `--1layer` (ví dụ `build_board.py --1layer`), rồi `hardware/scripts/make_fab_1layer.py` thay cho bước 8. Bước đi dây 1 lớp chạy Freerouting nhiều lần nên mất khoảng 15–25 phút.
 
 SKiDL ghi file `.log` / `.erc` vào thư mục đang đứng, nên hãy chạy bước 2–3 trong `skidl/`. Freerouting cho kết quả hơi khác nhau giữa các lần chạy. Sau bước 6, luôn chạy bước 7: DRC phải ra 0 vi phạm, 0 chưa nối, 0 lệch sơ đồ.

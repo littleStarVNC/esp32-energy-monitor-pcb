@@ -17,14 +17,14 @@ import sys
 import pcbnew as P
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HW = os.path.normpath(os.path.join(HERE, ".."))
-PCB_DIR = os.path.normpath(os.path.join(HW, ".."))
+sys.path.insert(0, HERE)
+import variant as VAR  # noqa: E402  (--1layer: bản 1 lớp trong pcb/hardware_1layer)
+
+HW, PCB_DIR = VAR.HW, VAR.PCB_DIR
 sys.path.insert(0, os.path.join(PCB_DIR, "skidl"))
 from make_schematic import parse, find, first  # noqa: E402  (parser S-expr thuần Python)
 
-BOARD = os.path.join(HW, "esp32_energy_monitor.kicad_pcb")
-SCH = os.path.join(HW, "esp32_energy_monitor.kicad_sch")
-BUILD = os.path.join(HW, "build")
+BOARD, SCH, BUILD = VAR.BOARD, VAR.SCH, VAR.BUILD
 CLI = r"C:\Users\admin\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe"
 FP_ROOT = r"C:\Users\admin\AppData\Local\Programs\KiCad\10.0\share\kicad\footprints"
 FP_LIBS = {"esp32_energy_monitor": os.path.join(PCB_DIR, "lib", "esp32_energy_monitor.pretty")}
@@ -32,7 +32,7 @@ ENV = dict(os.environ, KICAD_CONFIG_HOME=os.path.join(PCB_DIR, "tools", "kicad_c
 
 OX, OY = 100.0, 100.0
 W, H, RC = 90.0, 70.0, 3.0          # kích thước board, bán kính bo góc
-REV = "A"
+REV = "A-1L" if VAR.ONE_LAYER else "A"
 
 # ---------------------------------------------------------------- bố cục
 # ref: (x, y, góc). Gốc footprint: ESP32 = tâm vùng chân; header = chân 1;
@@ -199,6 +199,7 @@ def title_block(board):
 
 
 def main():
+    VAR.prepare_1layer_project()
     comps, nets = export_netlist()
     # Board mới hoàn toàn; NewBoard nạp .kicad_pro có sẵn (luật, net class), không ghi đè.
     board = P.NewBoard(BOARD)
@@ -230,6 +231,9 @@ def main():
             net = pin_net.get((ref, pad.GetNumber()))
             if net:
                 pad.SetNet(netinfo[net])
+
+    if VAR.ONE_LAYER:
+        enlarge_pads(board)
 
     # Refdes của header mép trái đặt ngay trên chân 1, nhãn chức năng nằm bên phải
     for ref, pos in REF_POS.items():
@@ -265,6 +269,60 @@ def main():
     title_block(board)
     P.SaveBoard(BOARD, board)
     print("Đã dựng board:", BOARD)
+
+
+def _pad_poly(pad):
+    poly = pad.GetEffectivePolygon(P.ERROR_INSIDE)
+    o = poly.Outline(0)
+    return [(P.ToMM(o.CPoint(k).x), P.ToMM(o.CPoint(k).y)) for k in range(o.PointCount())]
+
+
+def _gap(a, b):
+    """Khe nhỏ nhất (mm) giữa 2 đa giác pad (đỉnh tới cạnh)."""
+    def segd(px, py, ax, ay, bx, by):
+        dx, dy = bx - ax, by - ay
+        L = dx * dx + dy * dy
+        t = 0 if L == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L))
+        return ((px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2) ** 0.5
+    def one(A, B):
+        return min(segd(px, py, *B[i], *B[(i + 1) % len(B)]) for px, py in A for i in range(len(B)))
+    return min(one(a, b), one(b, a))
+
+
+def enlarge_pads(board):
+    """Bản 1 lớp: pad THT to hơn (viền ~0.6 mm) cho dễ ăn mòn/hàn và đỡ bong pad,
+    nhưng vẫn chừa khe >= PAD_GAP giữa 2 pad khác net. Lỗ khoan giữ nguyên."""
+    pads = [p for fp in board.GetFootprints() for p in fp.Pads()
+            if p.GetAttribute() == P.PAD_ATTRIB_PTH]
+    polys = {id(p): _pad_poly(p) for p in pads}
+    room = {}
+    for p in pads:
+        c, g = p.GetPosition(), 99.0
+        for q in pads:
+            if q is p or (p.GetNetCode() and q.GetNetCode() == p.GetNetCode()):
+                continue
+            d = q.GetPosition()
+            if abs(c.x - d.x) > P.FromMM(8) or abs(c.y - d.y) > P.FromMM(8):
+                continue
+            g = min(g, _gap(polys[id(p)], polys[id(q)]))
+        room[id(p)] = g
+    for p in pads:
+        sz = p.GetSize(P.F_Cu)
+        w, h = P.ToMM(sz.x), P.ToMM(sz.y)
+        drill = P.ToMM(min(p.GetDrillSize().x, p.GetDrillSize().y))
+        want = drill + 2 * VAR.PAD_RING - min(w, h)
+        # cả 2 pad kề nhau cùng nở: mỗi bên chỉ được ăn một nửa phần khe dư
+        grow = min(want, room[id(p)] - VAR.PAD_GAP)
+        if grow > 0.01:
+            p.SetSize(P.F_Cu, P.VECTOR2I(P.FromMM(w + grow), P.FromMM(h + grow)))
+        # Mạch 1 mặt: pad chỉ mở mặt nạ ở mặt dưới (bỏ F.Mask; mặt trên không có đồng nên
+        # lụa mặt trên không bị cắt quanh pad). Lớp đồng thì KiCad vẫn ép "*.Cu" cho pad
+        # THT; việc cấm dây nối (F.Cu) chạm pad làm ở route_board.py: bỏ hình pad F.Cu
+        # trong DSN + vùng cấm F.Cu quanh pad, nên mỗi dây nối có 2 lỗ riêng.
+        ls = P.LSET()
+        for layer in (P.B_Cu, P.B_Mask):
+            ls.AddLayer(layer)
+        p.SetLayerSet(ls)
 
 
 def silkscreen(board):

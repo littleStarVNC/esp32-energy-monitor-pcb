@@ -23,6 +23,10 @@ skidl/out_sch*/
 
 # KiCad layout build by-products (netlist, DSN/SES, Freerouting log, DRC JSON)
 hardware/build/
+hardware_1layer/build/
+
+# Bản 1 lớp: Gerber rời sinh lại được (zip + PDF + CSV thì commit)
+fab_1layer/gerber/
 
 # KiCad writes its own per-machine settings here; only the library tables are needed
 tools/kicad_config/**/*.json

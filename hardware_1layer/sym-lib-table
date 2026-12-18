@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "esp32_energy_monitor")(type "KiCad")(uri "${KIPRJMOD}/../lib/esp32_energy_monitor.kicad_sym")(options "")(descr "Symbol rieng cua du an"))
+)

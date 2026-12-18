@@ -13,9 +13,10 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-HW = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-PCB_DIR = os.path.dirname(HW)
-BOARD = os.path.join(HW, "esp32_energy_monitor.kicad_pcb")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import variant as VAR  # noqa: E402  (--1layer: bản 1 lớp)
+
+HW, PCB_DIR, BOARD = VAR.HW, VAR.PCB_DIR, VAR.BOARD
 CLI = r"C:\Users\admin\AppData\Local\Programs\KiCad\10.0\bin\kicad-cli.exe"
 ENV = dict(os.environ, KICAD_CONFIG_HOME=os.path.join(PCB_DIR, "tools", "kicad_config"))
 

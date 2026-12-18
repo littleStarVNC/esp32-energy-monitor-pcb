@@ -267,7 +267,7 @@ Người dùng gửi file `Danh sách linh kiện.docx` (thư mục gốc đồ 
   - ở U1 (trên→dưới): MOSI, RST, DC, SCK, CS;
   - ở J1: CS, DC, RST, MOSI, SCK.
   - Lần này còn nhiều chỗ trống giữa U1 và J1, nên Freerouting nối đủ với vài via.
-- **Lỗi của pcbnew 10 cần né:** sau `board.Remove()` (lúc dọn dây trùng), `ZONE.Outline()` trả về `SwigPyObject` trần, gọi `NewOutline()` bị lỗi. Vì vậy `route_board.py` tạo vùng GND **trước** bước dọn dây.
+- **Lỗi của pcbnew 10 cần né:** sau `board.Remove()` (lúc dọn dây trùng), API của board đang mở hỏng dần: `ZONE.Outline()`, `GetTracks()`, `GetConnectivity()`, `LoadBoard()` trả về `SwigPyObject` trần; `Zones()`, `GetFootprints()` có lúc làm sập tiến trình. Vì vậy `route_board.py` (từ 2026-12-18) dọn dây trong một tiến trình con rồi lưu file; một tiến trình con khác nạp lại file đó để phủ GND.
 - **Kết quả lần chạy cuối:**
   - 160 đoạn dây, 105 via (100 via khâu GND), sau lần sửa cho hàn tay;
   - nguồn 0.5 mm, tín hiệu 0.25 mm;
@@ -333,3 +333,36 @@ Script: `enclosure/enclosure.py` (FreeCAD 26.3, chạy không giao diện). Kế
   - hộp không va chạm; tâm nút trong `enclosure.py` là (57.00, 62.70) và (74.20, 62.70);
   - khe pad khác net nhỏ nhất giữa hai linh kiện khác nhau là 1.4 mm (C1–C2);
   - khe nhỏ nhất trong cùng một linh kiện là 0.4 mm (tụ hóa bước 2 mm, footprint chuẩn).
+
+## Bản 1 lớp tự làm mạch tại nhà (2026-12-18)
+Bản 2 lớp ở `hardware/` vẫn là bản chính để đặt JLCPCB (giá như nhau, lỗ có mạ đồng nên chắc hơn). Bản 1 lớp ở `hardware_1layer/` dành cho ăn mòn tại nhà (ủi nhiệt / phơi sáng). Cùng sơ đồ, cùng vị trí linh kiện, lỗ vít và nút như bản 2 lớp, nên vẫn dùng chung hộp in 3D.
+
+- **Dựng bằng cùng script, thêm cờ `--1layer`:** `build_board.py`, `route_board.py`, `check_board.py` (chọn bản qua `hardware/scripts/variant.py`), rồi `make_fab_1layer.py`. Sơ đồ được chép từ bản 2 lớp mỗi lần build, nên không có 2 bản sơ đồ lệch nhau.
+- **Đồng chỉ ở mặt dưới (B.Cu).** Lớp F.Cu trong file KiCad **không phải đồng**: mỗi đoạn F.Cu là một **dây nối** (dây điện bọc nhựa) hàn ở mặt linh kiện. Mỗi đầu dây nối có lỗ riêng Ø0.8 (pad 1.8 mm), không chui chung lỗ với chân linh kiện (lỗ 0.8–1.0 không đủ chỗ cho 2 sợi).
+  - KiCad luôn để pad THT trên `*.Cu` nên không bỏ được đồng F.Cu của pad. `route_board.py` xử lý trong file DSN gửi Freerouting: xóa hình pad ở F.Cu và thêm vùng cấm F.Cu quanh mỗi pad (cách 0.35 mm). Nhờ vậy dây nối không bao giờ chạm chân linh kiện.
+  - Pad chỉ mở mặt nạ ở mặt dưới (bỏ F.Mask), nên lụa mặt trên không bị cắt quanh pad.
+- **Luật đồng nới cho ăn mòn tại nhà:** tín hiệu 0.4 mm, nguồn 0.8 mm, khe 0.3 mm (Freerouting dùng 0.32 mm để có biên). Bản 2 lớp là 0.25 / 0.5 / 0.2 mm. Mép đồng ăn mòn tại nhà bị lẹm ~0.05–0.1 mm, nên 0.25 mm dễ đứt và 0.2 mm dễ chạm.
+- **Pad THT nở to hơn:** mục tiêu viền đồng 0.6 mm quanh lỗ (lỗ 0.8 → pad 2.0 mm), nhưng vẫn giữ khe ≥ 0.6 mm giữa 2 pad khác net. Header 2.54 mm vì thế dừng ở ~1.94 mm. Mũi khoan tay hay lệch tâm, viền to thì đỡ bị khoan mất pad và hàn dễ hơn.
+- **Phủ GND chỉ ở mặt dưới,** nối thẳng vào pad (không nan nhiệt: với khe 0.4 mm nan hay bị cụt thành đảo), bề rộng tối thiểu 0.5 mm. Đảo đồng không nối GND bị xóa, nên dưới module ESP32 có vùng trống. Không có via khâu (chỉ có 1 lớp đồng).
+- **Đi dây 2 bước để ít dây nối (`route_board.py --1layer`):**
+  - A. Cho F.Cu đắt tới mức Freerouting không dùng: đi hết những gì đi được ở mặt dưới (còn ~10 net).
+  - B. Từ kết quả A, cho phép F.Cu với 5 mức chi phí (mặt trên / via), via càng đắt càng ít dây nối.
+  - Thêm 1 ứng viên dự phòng: đi 1 bước, F.Cu chi phí 40, via 400, 4 luồng. Cách này luôn đi đủ nhưng nhiều dây nối hơn.
+  - Mỗi ứng viên được dọn dây, phủ GND rồi chạy DRC bằng kicad-cli. Giữ ứng viên đạt DRC (0 lỗi, 0 chưa nối, không có dây mảnh hơn luật) mà ít lỗ dây nối nhất, rồi đến tổng dài dây nối ngắn nhất. Không có ứng viên nào đạt thì chạy lại tối đa 3 vòng; từ vòng 2 chạy 4 luồng để Freerouting ra kết quả khác.
+  - Không chấm bằng số "unrouted" của Freerouting, vì nó đếm cả GND, mà GND thì vùng phủ sẽ nối.
+  - Đã thử khóa dây bước A trước bước B: kết quả y hệt không khóa, nên bỏ.
+- **Chỗ khó: bus LCD và J2.** Thứ tự chân LCD ở U1 ngược với J1 nên các dây bắt chéo nhau. J1/J2 sát mép phải, và khe giữa 2 pad header (0.6 mm) không đủ cho một đường 0.4 mm + 2 × 0.3 mm khe. Vì vậy chân giữa chỉ đi vào được từ bên trái. Ở lần chạy cuối, các ứng viên 2 bước đều thiếu 4–5 net LCD, nên ứng viên dự phòng được chọn.
+- **Kết quả lần chạy cuối:**
+  - DRC 0 vi phạm, 0 chưa nối, 0 lệch sơ đồ;
+  - 299 đoạn dây, 28 lỗ dây nối, tức 13 dây nối (15 sợi, vì có 2 dây nối 3 lỗ);
+  - dây nối dài nhất W11 (+3V3, ~41 mm thẳng) chạy dưới module ESP32 (module cắm trên header cái nên còn khe hở);
+  - Freerouting không cho kết quả y hệt giữa các lần build, nên số dây nối có thể khác một chút nếu dựng lại.
+- **Lỗ khoan:** 55 × 0.8 (27 chân linh kiện + 28 lỗ dây nối), 2 × 0.9, 56 × 1.0, 2 × 1.1, 8 × 1.2, 2 × 1.3; không mạ: 4 × 1.8 (chốt nút B3F), 4 × 3.2 (M3).
+- **File làm mạch (`fab_1layer/`, từ `make_fab_1layer.py`):**
+  - `*_dong_mat_duoi_1to1.pdf`: đồng mặt dưới + viền, đen trắng, A4 ngang, **không lật gương**. Ủi nhiệt úp mặt in xuống đồng, hình tự lật thành đúng chiều nhìn từ dưới. Tâm mỗi lỗ là một chấm nhỏ để mũi khoan tự định tâm.
+  - `*_huong_dan_mat_tren.pdf`: mặt linh kiện (lụa + dây nối + nhãn W1…W13 ở lớp F.Fab), để cắm linh kiện và hàn dây nối.
+  - `*_lua_mat_tren_in_nguoc.pdf`: lụa mặt trên đã lật, nếu muốn ủi cả chữ lên mặt trên.
+  - `*_day_noi.csv`: mỗi dây nối có net, tọa độ các lỗ theo thứ tự dọc dây, chiều dài.
+  - `*_gerber_1lop.zip`: Gerber B.Cu / B.Mask / F.Silkscreen / Edge.Cuts + khoan, nếu muốn nhờ xưởng làm mạch 1 mặt.
+- **Tự kiểm trong `make_fab_1layer.py`:** mọi via đều thuộc một dây nối, mỗi dây nối có ≥ 2 lỗ, không có vùng phủ đồng ở mặt trên.
+
